@@ -1,7 +1,7 @@
 // The save, the clock, the needs, and a small event line that quests listen to.
 import { NEEDS, SKILLS, ITEMS, CAST } from './data.js';
 const KEY = 'um-the-block-1';
-export const fresh = () => ({ v: 1, name: '', look: { av: 'marcus', f: 0, h: 1.78, color: '', extra: 'none' }, traits: [], hands: '', why: '', day: 0, min: 8 * 60, money: 260, needs: { hunger: 74, bladder: 82, energy: 92, hygiene: 88, social: 58, fun: 62, spirit: 66, peace: 78 }, skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, 0])), items: { card: 2 }, rel: {}, ch: 1, q: {}, done: {}, traps: {}, field: {}, proj: {}, moods: [], day1: {}, flags: {}, gentle: false, sound: true, vote: '', pos: null, seen: {} });
+export const fresh = () => ({ v: 1, name: '', look: { av: 'marcus', f: 0, h: 1.78, color: '', extra: 'none' }, traits: [], hands: '', why: '', day: 0, min: 8 * 60, money: 260, needs: { hunger: 74, bladder: 82, energy: 92, hygiene: 88, social: 58, fun: 62, spirit: 66, peace: 78 }, skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, 0])), items: { card: 2 }, rel: {}, ch: 1, q: {}, done: {}, traps: {}, field: {}, proj: {}, moods: [], day1: {}, flags: {}, gentle: false, sound: true, vote: '', pos: null, seen: {}, home: {}, log: [], wish: null, mom: { d: -1, seen: [] }, free: true, light: 0 });
 export let S = fresh();
 export const setS = v => { S = Object.assign(fresh(), v); S.needs = { ...fresh().needs, ...v.needs }; S.skills = { ...fresh().skills, ...v.skills }; };
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
@@ -18,7 +18,8 @@ export function skill(k, v) { const a = Math.floor(S.skills[k]); S.skills[k] = M
 export function money(v) { S.money = Math.max(0, S.money + v); fire('money', v); }
 export function item(k, v = 1) { S.items[k] = Math.max(0, (S.items[k] || 0) + v); if (v > 0) fire('got', k); fire('items'); }
 export const rel = id => S.rel[id] ||= { t: 0, d: 50, notes: [], talks: {}, last: -1, met: 0 };
-export function trust(id, t, d = 0) { if (!CAST[id] || CAST[id].extra) return; const r = rel(id), a = tier(r.t); r.t = clamp(r.t + t); r.d = clamp(r.d + d); fire('trust', id, t, d); if (tier(r.t) > a) fire('tier', id, tier(r.t)); }
+const HARD = new Set(['walt', 'slim', 'skye', 'danny', 'boone', 'ray', 'jo']); // "Been There" opens these doors sooner
+export function trust(id, t, d = 0) { if (!CAST[id] || CAST[id].extra) return; if (t > 0 && has('beenthere') && HARD.has(id)) t *= 1.3; const r = rel(id), a = tier(r.t); r.t = clamp(r.t + t); r.d = clamp(r.d + d); fire('trust', id, t, d); if (tier(r.t) > a) fire('tier', id, tier(r.t)); }
 export const TIERS = ['Stranger', 'Seen you around', 'Neighbor', 'Friend', 'Family'], tier = t => t < 12 ? 0 : t < 30 ? 1 : t < 55 ? 2 : t < 82 ? 3 : 4;
 export function moodlet(t, icon, v, hrs = 6) { S.moods = S.moods.filter(m => m.t !== t); S.moods.unshift({ t, icon, v, until: S.day * 1440 + S.min + hrs * 60 }); S.moods.length = Math.min(5, S.moods.length); fire('mood'); }
 export function mood() { const n = S.needs, k = Object.keys(n), avg = k.reduce((a, b) => a + n[b], 0) / k.length, low = Math.min(...k.map(q => n[q])); return clamp(avg * .72 + low * .28 + S.moods.reduce((a, m) => a + m.v, 0)); }

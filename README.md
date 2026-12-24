@@ -5,6 +5,10 @@ A 3D life-simulation game about being an urban missionary. It runs in a web brow
 ## Play it
 https://theblock.carljamal.com
 
+## Controls
+- Phone or tablet: drag the thumb stick to walk, tap the button that pops up to talk or use something, drag the screen to look around, pinch to zoom.
+- Computer: W A S D or arrow keys to walk, Enter for the pop-up button, Q and E to turn, or click where you want to go. U turns sound on and off.
+
 ## Run a copy on a computer
 Browsers won't run it by double-clicking index.html. Open a terminal in this folder and run:
 
@@ -14,8 +18,12 @@ Then open http://localhost:8140
 
 ## What to edit
 - js/story.js: chapters, side quests, conversations and quizzes
+- js/life.js: weather, daily wishes, street moments, phone calls, weekly gatherings and home items
 - js/moves.js: the Take It Outside missions
 - js/data.js: neighbors, traits, items and links
+- index.html: the loading screen
 - style.css: colors and layout
+
+If you ever replace a file in assets/, raise the number in `block-big-1` at the top of sw.js, so returning players get the new one.
 
 Saves stay in the player's own browser. Nothing is sent anywhere.

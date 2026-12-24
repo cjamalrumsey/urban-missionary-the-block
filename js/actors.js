@@ -4,6 +4,7 @@ import { makePerson, animate } from './people.js';
 import { headOf } from './avatars.js';
 import { scene, SPOT, findPath, groundY, nearFree, walkable } from './town.js';
 import { CAST, DAYPLAN } from './data.js';
+import { dow } from './state.js';
 
 export const actors = {};
 const V = () => new THREE.Vector3(), a1 = V(), a2 = V(), a3 = V(), a4 = V(), a5 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
@@ -69,19 +70,19 @@ export class Actor {
   do(k) { this.act = k; if (!k) { hold(this.p); this.p.at = null; } }
   face(o) { if (!this.seat) this.ry = Math.atan2(o.x - this.x, o.z - this.z); this.p.at = headOf(o.p || o, V()); }
   update(dt, t, cam) {
-    const r = this.root, p = this.p; let sp = 0; r.visible = !this.hidden; 
+    const r = this.root, p = this.p; let sp = this.push || 0; r.visible = !this.hidden;
     if (this.path) { let left = this.v * (this.run ? 2 : 1) * dt; sp = this.v * (this.run ? 2 : 1); while (left > 0 && this.pi < this.path.length) { const [x, z] = this.path[this.pi], dx = x - r.position.x, dz = z - r.position.z, d = Math.hypot(dx, dz); if (d < .02 || d <= left) { r.position.x = x; r.position.z = z; left -= d; this.pi++; } else { r.position.x += dx / d * left; r.position.z += dz / d * left; this.ry = Math.atan2(dx, dz); left = 0; } } const g = groundY(r.position.x, r.position.z); r.position.y += (g - r.position.y) * Math.min(1, dt * 12); if (this.pi >= this.path.length) { this.path = null; const f = this.then; this.then = null; f?.(); } }
     else if (this.tx !== undefined) { r.position.x += (this.tx - r.position.x) * Math.min(1, dt * 6); r.position.z += (this.tz - r.position.z) * Math.min(1, dt * 6); if (Math.hypot(this.tx - r.position.x, this.tz - r.position.z) < .02) this.tx = undefined; }
     r.rotation.y = turn(r.rotation.y, this.ry, Math.min(1, dt * 9)); if (this.hidden || !p.mesh) return; const d = cam.position.distanceTo(r.position); if (d > 130) { r.visible = false; return; } p.far = d > 34; this.f = (this.f || 0) + 1; this.owe = (this.owe || 0) + dt; if (d > 45 && this.f % 3) return; const step = Math.min(.12, this.owe); this.owe = 0;
     p.pose = this.seat ? 'sit' : this.act === 'phone' ? 'phone' : this.act === 'stand2' ? 'cross' : 'stand'; animate(p, step, t, sp / Math.max(.6, 1));
     if (p.mesh.isMesh && p.bones) { const L = this.lie; p.mesh.rotation.set(L ? -Math.PI / 2 : 0, 0, L === 3 ? 1.35 : 0); p.mesh.position.set(0, L === 1 ? .62 : L ? .14 : 0, L ? .85 : 0); }
-    if (this.act && DO[this.act] && !this.path && p.bones && d < 60) { r.updateMatrixWorld(true); DO[this.act](p, t, this.seat ? .42 : 0); } else if (p.held) hold(p);
+    if (this.act && DO[this.act] && !this.path && !this.push && p.bones && d < 60) { r.updateMatrixWorld(true); DO[this.act](p, t, this.seat ? .42 : 0); } else if (p.held) hold(p);
   }
   gone() { this.p.dispose(); if (actors[this.id] === this) delete actors[this.id]; }
 }
 
 /* ---------- a day on the block ---------- */
-const at = (id, h) => { const L = DAYPLAN[id]; if (!L) return null; let e = L[0]; for (const q of L) if (h >= q[0]) e = q; return e; };
+const at = (id, h) => { const L = DAYPLAN[id]; if (!L) return null; if (id === 'tasha' && dow() === 1 && h >= 17 && h < 21.5) return [17, 'wallside', 'stand']; let e = L[0]; for (const q of L) if (h >= q[0]) e = q; return e; }; // Tuesdays, Tasha visits her brother's name
 export const planOf = at;
 export function backAt(id, h) { const L = DAYPLAN[id]; if (!L) return null; const n = L.find(q => q[0] > h && q[2] !== 'off') || L.find(q => q[2] !== 'off'); return n?.[0]; }
 export function routine(a, h, held, force) {

@@ -18,7 +18,7 @@ async function pull(n) {
   for (let i = 0; ; i++) {
     const c = new AbortController(); let quiet; const alive = () => { clearTimeout(quiet); quiet = setTimeout(() => c.abort(), 15000); };
     try {
-      alive(); const r = await fetch(url(n), { credentials: 'omit', signal: c.signal }); if (!r.ok) throw new Error(r.status); let got = 0; const parts = [];
+      alive(); const early = window.PRE?.[n]; if (early) delete window.PRE[n]; const r = await early || await fetch(url(n), { credentials: 'omit', signal: c.signal }); /* index.html starts the first few before this file is even here */ if (!r.ok) throw new Error(r.status); let got = 0; const parts = [];
       if (r.body?.getReader) for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; alive(); parts.push(value); seen[n] = got += value.length; } else parts.push(await r.arrayBuffer());
       const b = new Blob(parts, { type: 'application/json' }); if ((await b.slice(-1).text()) !== '}') throw new Error('cut short'); const box = await bin(); if (box) try { await box.put(url(n), new Response(b)); } catch { } return b;
     } catch (e) { seen[n] = 0; if (i > 2) throw e; await new Promise(r => { const t = setTimeout(r, 700 * 2 ** i); if (navigator.onLine === false) { clearTimeout(t); const go = () => { clearTimeout(cap); removeEventListener('online', go); r(); }, cap = setTimeout(go, 12000); addEventListener('online', go); } }); } finally { clearTimeout(quiet); }

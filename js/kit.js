@@ -187,13 +187,13 @@ vec2 q=floor(v.xz/(v.y+.25)*90.);c+=step(.9965,h(q))*smoothstep(.55,1.,night)*(1
   over(scene) { if (this.scene === scene) return; const f = this.scene.fog; this.scene = scene; scene.add(this.dome, this.sun, this.sun.target, this.hemi, this.rain); scene.fog = f; this.eh = -99; }
   set(h, focus, t, dt) { h = Number.isFinite(h) ? (h % 24 + 24) % 24 : 12;
     let i = 0; while (KEYS[i + 1][0] < h) i++; const a = KEYS[i], b = KEYS[i + 1], k = (h - a[0]) / (b[0] - a[0]), w = this.wet, U = this.u, mix = (j, o) => o.copy(A.set(a[j])).lerp(Bc.set(b[j]), k);
-    mix(1, U.top.value); mix(2, U.low.value); mix(3, U.sunC.value); const night = lerp(a[6], b[6], k); U.night.value = night; U.cloud.value = w ? .95 : .3; U.t.value = t;
+    mix(1, U.top.value); mix(2, U.low.value); mix(3, U.sunC.value); const night = lerp(a[6], b[6], k); U.night.value = night; U.cloud.value = w ? .95 : this.cloudy ? .66 : .3; U.t.value = t;
     if (w) { A.set(night > .5 ? '#2a3348' : '#9aa7ad'); U.top.value.lerp(A, .75); U.low.value.lerp(A, .7); }
     const d = Math.max(0, Math.min(1, (h - 5.8) / 13.4)), ang = d * Math.PI, isN = night > .75; const v = U.sun.value; if (isN) v.set(.45, .75, .35); else v.set(Math.cos(ang) * .9, Math.sin(ang) * .82 + .14, .5); v.normalize();
     this.sun.color.copy(U.sunC.value); this.sun.intensity = lerp(a[4], b[4], k) * (w ? .3 : .92); this.hemi.intensity = lerp(a[5], b[5], k) * lerp(.8, 2.3, night); glow.t.value = t;
     if (RR && (Math.abs(h - this.eh) > .4 || this.ew !== w)) { this.eh = h; this.ew = w; this.eg.material.color.copy(U.low.value).multiplyScalar(.36).lerp(A.set('#5d6644'), .35).multiplyScalar(1 - night * .72); const old = this.env; this.env = envFrom(this.es); this.scene.environment = this.env.texture; old?.dispose(); } this.scene.environmentIntensity = lerp(1.1, 3.6, night); this.hemi.color.copy(U.top.value).lerp(A.set('#ffffff'), .55); this.hemi.groundColor.copy(U.low.value).multiplyScalar(.55);
     this.sun.position.copy(focus).addScaledVector(v, 90); this.sun.target.position.copy(focus); this.dome.position.set(focus.x, 0, focus.z); this.scene.fog.color.copy(U.low.value); this.scene.fog.near = w ? 60 : 130; this.scene.fog.far = w ? 260 : 620;
     if (glow.win) glow.win.emissiveIntensity = night * 1.1 + (w ? .3 : 0); if (glow.lamp) glow.lamp.emissiveIntensity = night * 2.4; for (const m of glow.fac || []) m.emissiveIntensity = night * 1.15; this.night = night; if (glow.pool) glow.pool.opacity = night * .5;
-    this.rain.visible = !!w; if (w) { this.rain.position.set(focus.x, 0, focus.z); const P = this.rain.geometry.attributes.position, r = P.array; for (let j = 0; j < r.length; j += 6) { let y = r[j + 1] - dt * 15; if (y < 0) y += 12; r[j + 1] = y; r[j + 4] = y - .42; } P.needsUpdate = true; }
+    this.rain.visible = !!w && !this.dry; if (w && !this.dry) { this.rain.position.set(focus.x, 0, focus.z); const P = this.rain.geometry.attributes.position, r = P.array; for (let j = 0; j < r.length; j += 6) { let y = r[j + 1] - dt * 15; if (y < 0) y += 12; r[j + 1] = y; r[j + 4] = y - .42; } P.needsUpdate = true; }
   }
 }
