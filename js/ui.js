@@ -112,8 +112,11 @@ const BIND = {
 /* ---------- title and character maker ---------- */
 /* Safari can clear saved games after a week away, unless the game is on the Home Screen */
 const iosTab = (/iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) && !navigator.standalone;
+/* the words and buttons are already on the page (index.html); this gives them something to do */
 export function title(sv, go, make) {
-  const d = $('#title'); d.hidden = false; d.innerHTML = `<div class="tt"><div class="hz"></div><small>A life sim from Urban Missionary University</small><h1>Urban<br>Missionary</h1><h2>The Block</h2><p>People, not projects.</p><div class="tb">${sv ? `<button class="go" id="t-go">Continue as ${esc(sv.name)}</button><button class="quiet" id="t-new">New game</button>` : `<button class="go" id="t-new">Move in</button>`}</div>${sv ? `<small class="where">${sv.ch > 8 ? 'All 8 blocks lit' : `Chapter ${sv.ch} of 8: ${esc(QUESTS['m' + sv.ch].t)}`}. ${DAYS[sv.day % 7]}, day ${sv.day + 1}.</small>` : ''}<small class="ft">Invented people, real situations. Some moments deal with overdose, suicide and loss. You can turn those off in Settings.</small>${iosTab && !sv ? '<small class="ft">On iPhone or iPad: tap Share, then Add to Home Screen, and play from there. It fills the screen and keeps your progress safer.</small>' : ''}</div>`; if (sv) $('#t-go').onclick = () => { sound.start(); sound.tap(); d.hidden = true; go(); }; $('#t-new').onclick = () => { sound.start(); sound.tap(); d.hidden = true; make(); };
+  const d = $('#title'), w = d.querySelector('.where'), run = f => { sound.start(); sound.tap(); window.LOAD.start = null; f(); };
+  if (sv) { w.hidden = false; w.textContent = `${sv.ch > 8 ? 'All 8 blocks lit' : `Chapter ${sv.ch} of 8: ${QUESTS['m' + sv.ch].t}`}. ${DAYS[sv.day % 7]}, day ${sv.day + 1}.`; if (iosTab) d.querySelector('.ft').textContent = 'To keep your progress safer, tap Share, then Add to Home Screen, and play from there.'; }
+  window.LOAD.start = i => run(() => (sv && i === 't-go' ? go : make)(i)); if (window.LOAD.pick) window.LOAD.start(window.LOAD.pick);
 }
 const EXTRAS = ['none', 'cap', 'beanie', 'glasses', 'backpack'], touchy = matchMedia('(pointer:coarse)').matches, save0 = () => { if (S.name) save(); };
 const COLORS = ['', '#f5c400', '#e8e4d8', '#1c1d20', '#1f5f9c', '#a3271f', '#2f7a4a', '#6a4a8c', '#d9782d', '#c95a8a'];

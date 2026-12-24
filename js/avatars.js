@@ -42,7 +42,7 @@ export async function texture(s, srgb, max) {
 
 /* ---------- models ---------- */
 const store = {}; export const ready = {}; export const failed = {};
-const JAW = 43, LIDS = [44, 45], BROWS = [48, 49], EYES = [50, 51], HEAD = 6;
+const JAW = 43, LIDS = [44, 45], LIPS = [46, 47], BROWS = [48, 49], EYES = [50, 51], HEAD = 6;
 const headAt = rest => { const M = rest.map(() => null); rest.forEach((r, i) => { if (r) { M[i] = new THREE.Matrix4().compose(new THREE.Vector3(r[1], r[2], r[3]), new THREE.Quaternion(r[4], r[5], r[6], r[7]), new THREE.Vector3(1, 1, 1)); if (r[0] >= 0) M[i].premultiply(M[r[0]]); } }); const p = new THREE.Vector3().setFromMatrixPosition(M[HEAD]); return [p.x, p.y + .07, p.z]; };
 async function build(j) {
   const buf = await inflate(j.geo), n = j.n; let o = 0; const take = (T, c) => { const a = new T(buf, o, c); o += c * T.BYTES_PER_ELEMENT; return a; };
@@ -130,6 +130,7 @@ export function animateAvatar(p, dt, t, speed) {
   const open = tk > .05 ? Math.max(0, Math.sin(t * 17.3 + p.seed) * .5 + Math.sin(t * 11.1) * .45 + Math.sin(t * 6.3 + 2) * .4) * tk : 0; p.mouth += (open - p.mouth) * Math.min(1, dt * 22);
   if (m.rest[JAW]) B[JAW].quaternion.copy(m.rest[JAW].q).premultiply(q1.setFromAxisAngle(m.rx, .02 + p.mouth * .17));
   for (const i of BROWS) if (m.rest[i]) B[i].position.copy(m.rest[i].v).addScaledVector(m.dn, -(p.mouth * .0025 + (p.mood === 'sad' ? .003 : 0)));
+  { const g = p.mood === 'sad' ? -.35 : p.smile ?? .4; p.sm = (p.sm ?? g) + (g - (p.sm ?? g)) * Math.min(1, dt * 3); for (const i of LIPS) if (m.rest[i]) B[i].position.copy(m.rest[i].v).addScaledVector(m.dn, -.0062 * p.sm).addScaledVector(m.rx, Math.sign(m.rest[i].v.dot(m.rx)) * .0034 * p.sm); }
   if (!p.eye || (p.eyeT -= dt) < 0) { p.eye = [(Math.random() - .5) * .22, (Math.random() - .5) * .1]; p.eyeT = .7 + Math.random() * 2.4; }
   for (const i of EYES) if (m.rest[i]) B[i].quaternion.copy(m.rest[i].q).premultiply(q1.setFromAxisAngle(m.ry, p.eye[0])).premultiply(q2.setFromAxisAngle(m.rx, p.eye[1]));
 }
