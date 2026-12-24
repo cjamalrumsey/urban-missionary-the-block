@@ -21,7 +21,7 @@ Then open http://localhost:8140
 - js/life.js: weather, daily wishes, street moments, phone calls, weekly gatherings and home items
 - js/moves.js: the Take It Outside missions
 - js/data.js: neighbors, traits, items and links
-- index.html: the loading screen
+- index.html: the opening screen (assets/open-*.webp is a picture of the live opening shot, drawn by the game)
 - style.css: colors and layout
 
 If you ever replace a file in assets/, raise the number in `block-big-1` at the top of sw.js, so returning players get the new one.
