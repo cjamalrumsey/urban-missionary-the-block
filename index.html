@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Urban Missionary: The Block</title>
+<meta name="claude:search" content="A 3D life-simulation game about being an urban missionary. You make a character, live on a city block, keep eight needs up, get to know neighbors by name, and finish eight chapters and nine side quests. A Take It Outside tab gives real-world missions to do on your own block. Night-black and yellow panels over a sunny brownstone street.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="cv" aria-label="The block, in 3D"></canvas>
+<div id="world" aria-hidden="true"></div>
+<div id="pins"></div>
+<div id="hud"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="talk" hidden></div>
+<div id="pie" hidden></div>
+<div id="maker" hidden></div>
+<div id="title" hidden></div>
+<div id="modals"></div>
+<div id="fade"></div>
+<div id="load"><div><b>Urban Missionary</b><span>The Block</span><u><i></i></u><p>Setting up the street...</p></div></div>
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
