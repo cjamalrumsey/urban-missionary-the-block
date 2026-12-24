@@ -4,11 +4,12 @@ import { getJSON, inflate, texture } from './avatars.js';
 
 const data = {}, made = {}, kitP = {}, waiting = {}; export const surf = {};
 export const has = id => !!data[id];
-/* call fn now or as soon as the surface is here */
-export function whenSurface(n, fn) { if (surf[n]) fn(surf[n]); else (waiting[n] ||= []).push(fn); }
+/* Surfaces come in two parts: the color (kit_street, needed for the title screen) and the relief (kit_props, a moment later). fn runs for each part. */
+const flat = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); flat.needsUpdate = true; // stands in until the relief is here, so nothing has to be rebuilt
+export function whenSurface(n, fn) { if (surf[n]) fn(surf[n]); (waiting[n] ||= []).push(fn); }
 export function loadKit(k) {
   return kitP[k] ||= getJSON('kit_' + k).then(async j => {
-    for (const n in j.tex) { const [map, normalMap] = await Promise.all([texture(j.tex[n].c, true), texture(j.tex[n].n, false)]); for (const t of [map, normalMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; } surf[n] = { map, normalMap }; for (const f of waiting[n] || []) f(surf[n]); delete waiting[n]; }
+    await Promise.all(Object.keys(j.tex).map(async n => { const { c, n: r } = j.tex[n], [map, normalMap] = await Promise.all([c && texture(c, true), r && texture(r, false)]), s = surf[n] ||= { map: null, normalMap: flat }; for (const t of [map, normalMap]) if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; } if (map) s.map = map; if (normalMap) s.normalMap = normalMap; if (s.map) for (const f of waiting[n] || []) f(s); }));
     Object.assign(data, j.props); return true;
   }).catch(e => { console.warn('kit', k, e.message); kitP[k] = null; return false; });
 }

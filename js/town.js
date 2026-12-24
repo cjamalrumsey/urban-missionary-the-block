@@ -256,9 +256,9 @@ function moreSpots() {
   obj('churchsteps', 'Church steps', 15, -7.6, 3, .3, 1, { use: [16.2, -6.9, Math.PI] }); obj('busback', 'Bus home', PX - 7, 14, 2, 2.4, 2, { use: [PX - 5.4, 13, -Math.PI / 2] }); obj('packed', 'Camp kitchen', 21, -48.4, 2.6, 1, .8, { use: [21, -47.6, Math.PI] });
 }
 export async function buildTown(step) {
-  const first = loadKit('town'), rooms = loadKit('rooms'); let n = 0; for (const f of [streets, homes, shops, moreSpots, park, garden, underpass, city, prison, traffic, makeGrids]) { f(); await step?.(++n / 16); } for (const k in projects) { const p = projects[k]; for (const m of [...p.on, ...p.off]) if (!m.parent) scene.add(m); setProject(k, false); }
+  const first = loadKit('street'), props = loadKit('props'), rooms = loadKit('rooms'); let n = 0; for (const f of [streets, homes, shops, moreSpots, park, garden, underpass, city, prison, traffic, makeGrids]) { f(); await step?.(++n / 16); } for (const k in projects) { const p = projects[k]; for (const m of [...p.on, ...p.off]) if (!m.parent) scene.add(m); setProject(k, false); }
   for (const [x, z, r] of dots) { const m = poolAt(x, z, r); m.position.set(x, .17, z); m.renderOrder = 1; scene.add(m); }
-  await first; await step?.(.8); const by = new Map(); for (const [g, id, v] of furn) { const k = g.uuid + id; if (!by.has(k)) by.set(k, [g, id, []]); by.get(k)[2].push(v); } const all = [...by.values()], now = all.filter(q => has(q[1])), then = all.filter(q => !has(q[1])); await Promise.all(now.map(([g, id, L]) => place(g, id, L))); await step?.(1);
-  rooms.then(async () => { for (const [g, id, L] of then) { await place(g, id, L); await new Promise(r => setTimeout(r)); } }); // the insides arrive while you are on the title screen
+  await Promise.race([first, new Promise(r => setTimeout(r, 4000))]); await step?.(1); const by = new Map(); for (const [g, id, v] of furn) { const k = g.uuid + id; if (!by.has(k)) by.set(k, [g, id, []]); by.get(k)[2].push(v); }
+  const up = new Set(), fill = async () => { for (const q of by.values()) if (!up.has(q) && has(q[1])) { up.add(q); await place(...q); await new Promise(r => setTimeout(r)); } }; props.then(fill).then(() => rooms).then(fill); // things on the street, then the insides, arrive while you are on the title screen
 }
 export function setProject(k, done) { const p = projects[k]; if (!p) return; p.done = done; for (const m of p.on) m.visible = done; for (const m of p.off) m.visible = !done; }

@@ -64,7 +64,7 @@ export function mat(b) {
   if (/^fac/.test(b)) return mats[b] = facade(b);
   const [r, me, photo, relief] = FINISH[b], m = mats[b] = new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX[b](), roughness: r, metalness: me });
   const kind = { grass: 'grass', asphalt: 'asphalt', walk: 'walk', concrete: 'walk', brick: 'wall', siding: 'wall', stucco: 'wall', wallp: 'room', wallq: 'room' }[b]; if (kind) weather(m, kind);
-  if (photo) whenSurface(photo, s => { m.map = s.map; m.normalMap = s.normalMap; m.normalScale.set(relief, -relief); m.color.setScalar(2.5); m.needsUpdate = true; }); return m;
+  if (photo) whenSurface(photo, s => { if (!s.map) return; const fresh = !m.normalMap; m.map = s.map; m.normalMap = s.normalMap; if (!fresh) return; m.normalScale.set(relief, -relief); m.color.setScalar(2.5); m.needsUpdate = true; }); return m;
 }
 
 /* ---------- geometry builder: thousands of parts, a handful of draw calls ---------- */
