@@ -1,0 +1,20 @@
+name: unpack
+on:
+  push:
+    paths: ['.github/workflows/unpack.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o -q update.zip
+          git rm -q --cached update.zip
+          rm update.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Add thumb stick, sound button, new loading screen, home and weekly life features" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+          git push -q
