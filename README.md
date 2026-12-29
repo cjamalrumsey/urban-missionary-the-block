@@ -17,7 +17,7 @@ https://umugame.carljamal.com
 ## What's in it
 - Character creator: 12 people, height, build, voice, shirt, pants, shoes, prints, hats, glasses, chains and bags. Some gear opens as you play.
 - A short tour of the screen for new players. Play it again from Settings, How to play.
-- 35 short story scenes after chapters, checkpoints and friendships. Watch them again from My life.
+- 29 short story scenes after chapters, checkpoints and friendships. Watch them again from My life.
 - Levels, 31 badges, 20 hidden lights, a shooting game at the hoop and a beat game at The Booth, and photo mode.
 - Settings: separate volumes for music, street, voices and effects, a radio with four stations, needs speed, text size, left-handed controls and more.
 - Up to five saved games on the shelf, plus saving a game to a file to move it to another device.
