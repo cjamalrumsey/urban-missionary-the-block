@@ -1,10 +1,16 @@
 // The save, the clock, the needs, and a small event line that quests listen to.
 import { NEEDS, SKILLS, ITEMS, CAST } from './data.js';
 const KEY = 'um-the-block-1';
-export const fresh = () => ({ v: 1, name: '', look: { av: 'marcus', f: 0, h: 1.78, color: '', extra: 'none' }, traits: [], hands: '', why: '', day: 0, min: 8 * 60, money: 260, needs: { hunger: 74, bladder: 82, energy: 92, hygiene: 88, social: 58, fun: 62, spirit: 66, peace: 78 }, skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, 0])), items: { card: 2 }, rel: {}, ch: 1, q: {}, done: {}, traps: {}, field: {}, proj: {}, moods: [], day1: {}, flags: {}, gentle: false, sound: true, vote: '', pos: null, seen: {}, home: {}, log: [], wish: null, mom: { d: -1, seen: [] }, free: true, light: 0 });
+export const fresh = () => ({ v: 1, name: '', look: { av: 'marcus', f: 0, h: 1.78, color: '' }, traits: [], hands: '', why: '', day: 0, min: 8 * 60, money: 260, needs: { hunger: 74, bladder: 82, energy: 92, hygiene: 88, social: 58, fun: 62, spirit: 66, peace: 78 }, skills: Object.fromEntries(Object.keys(SKILLS).map(k => [k, 0])), items: { card: 2 }, rel: {}, ch: 1, q: {}, done: {}, traps: {}, field: {}, proj: {}, moods: [], day1: {}, flags: {}, gentle: false, sound: true, vote: '', pos: null, seen: {}, home: {}, log: [], wish: null, mom: { d: -1, seen: [] }, free: true, light: 0, ease: 1, xp: 0, st: {}, best: {}, bulbs: {}, badges: {}, scn: {}, gid: Math.random().toString(36).slice(2, 9), new: 1 });
 export let S = fresh();
-export const setS = v => { S = Object.assign(fresh(), v); S.needs = { ...fresh().needs, ...v.needs }; S.skills = { ...fresh().skills, ...v.skills }; };
+export const setS = v => { S = Object.assign(fresh(), v); S.needs = { ...fresh().needs, ...v.needs }; S.skills = { ...fresh().skills, ...v.skills };
+  if (v.xp === undefined && v.name) { S.new = 0; S.xp = 150 * (S.ch - 1) + 70 * Object.keys(S.done).filter(k => k[0] === 's').length + Object.values(S.rel).reduce((a, r) => a + tier(r.t) * 25, 0); S.badges = null; } }; // a game from before levels and badges starts with the credit it already earned
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
+/* games on the shelf: starting over never throws the old one away */
+const SHELF = 'um-shelf'; export const shelf = () => { try { return (JSON.parse(localStorage.getItem(SHELF)) || []).filter(g => g?.v === 1 && g.name); } catch { return []; } };
+export const setShelf = L => { try { localStorage.setItem(SHELF, JSON.stringify(L.slice(0, 5))); return true; } catch { return false; } };
+export const shelve = g => { if (!g?.name) return true; const id = g.gid || g.name + g.day; return setShelf([{ ...g, gid: id }, ...shelf().filter(q => q.gid !== id)]); };
+export const putMain = g => { try { localStorage.setItem(KEY, JSON.stringify(g)); return true; } catch { return false; } };
 export const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v?.v === 1 && v.name ? v : null; } catch { return null; } };
 export const wipe = () => { try { localStorage.removeItem(KEY); } catch { } S = fresh(); };
 
@@ -25,7 +31,7 @@ export function moodlet(t, icon, v, hrs = 6) { S.moods = S.moods.filter(m => m.t
 export function mood() { const n = S.needs, k = Object.keys(n), avg = k.reduce((a, b) => a + n[b], 0) / k.length, low = Math.min(...k.map(q => n[q])); return clamp(avg * .72 + low * .28 + S.moods.reduce((a, m) => a + m.v, 0)); }
 export function moodName() { const n = S.needs, m = mood(), low = Object.keys(n).sort((a, b) => n[a] - n[b])[0]; if (n.spirit < 22 && n.peace < 40) return ['Burning out', 0]; if (n[low] < 18) return [NEEDS[low][3], 0]; if (m > 82) return ['Filled up', 3]; if (m > 64) return ['Doing good', 2]; if (m > 45) return ['Fine', 1]; return ['Running low', 0]; }
 export function tickNeeds(mins, busy = {}) {
-  const h = mins / 60, night = hour() > 20 || hour() < 6; for (const k in NEEDS) { if (busy[k] > 0) continue; let r = NEEDS[k][2]; if (k === 'spirit' && has('prayerful')) r *= .6; if (k === 'energy' && has('night') && night) r *= .4; if (k === 'peace' && has('steady')) r *= .5; need(k, -r * h); }
+  const h = mins / 60, night = hour() > 20 || hour() < 6; for (const k in NEEDS) { if (busy[k] > 0) continue; let r = NEEDS[k][2] * [.55, 1, 1.35][S.ease ?? 1]; if (k === 'spirit' && has('prayerful')) r *= .6; if (k === 'energy' && has('night') && night) r *= .4; if (k === 'peace' && has('steady')) r *= .5; need(k, -r * h); }
   const now = S.day * 1440 + S.min, a = S.moods.length; S.moods = S.moods.filter(m => m.until > now); if (S.moods.length !== a) fire('mood');
 }
 export const trustAll = () => { const L = Object.keys(CAST).filter(k => !CAST[k].extra); return L.reduce((a, k) => a + (S.rel[k]?.t || 0), 0) / L.length; };

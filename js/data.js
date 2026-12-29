@@ -28,7 +28,7 @@ export const CAST = {
   v1: { n: 'Visitor', av: 'w2', ...F, extra: 1 }, v2: { n: 'Visitor', av: 'w1', extra: 1 }, a1: { n: 'Neighbor', av: 'w8', ...F, extra: 1 }, a2: { n: 'Neighbor', av: 'worker', ...F, extra: 1 }, a3: { n: 'Neighbor', av: 'pike', ...F, extra: 1 }, a4: { n: 'Neighbor', av: 'alvarez', ...F, extra: 1 }, a5: { n: 'Neighbor', av: 'lottie', ...F, h: 1.62, extra: 1 },
   p1: { n: 'Brother in the circle', av: 'w1', extra: 1 }, p2: { n: 'Brother in the circle', av: 'marcus', extra: 1 }, p3: { n: 'Brother in the circle', av: 'luis', extra: 1 }, p4: { n: 'Brother in the circle', av: 'kyle', extra: 1 }, p5: { n: 'Brother in the circle', av: 'w5', extra: 1 }
 };
-export const PLAYERS = [['marcus', 0, 'Marcus'], ['tish', 1, 'Tish'], ['luis', 0, 'Luis'], ['priya', 1, 'Priya'], ['sam', 0, 'Sam'], ['bea', 1, 'Bea'], ['kyle', 0, 'Kyle'], ['w4', 1, 'Anna']];
+export const PLAYERS = [['marcus', 0, 'Marcus'], ['tish', 1, 'Tish'], ['luis', 0, 'Luis'], ['priya', 1, 'Priya'], ['sam', 0, 'Sam'], ['bea', 1, 'Bea'], ['kyle', 0, 'Kyle'], ['w4', 1, 'Anna'], ['clerk', 0, 'Vince'], ['w8', 1, 'Simone'], ['w1', 0, 'Greg'], ['w2', 1, 'Rachel']];
 
 // name, icon, points lost per hour, what low looks like
 export const NEEDS = {
