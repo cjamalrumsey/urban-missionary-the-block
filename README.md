@@ -1,4 +1,6 @@
-# Urban Missionary: The Block
+# Light Up The Block
+
+An Urban Missionary Immersive Simulation Game. Powered by Urban Missionary University (UMU).
 
 A 3D life-simulation game about being an urban missionary. It runs in a web browser on a computer or phone. It needs the internet, because the 3D engine and fonts load from the web.
 
@@ -6,6 +8,7 @@ A 3D life-simulation game about being an urban missionary. It runs in a web brow
 https://theblock.carljamal.com
 
 ## Controls
+- The yellow card is your next step. The yellow arrow points to it when it is off screen. Tap a low need to take care of it.
 - Phone or tablet: drag the thumb stick to walk, tap the button that pops up to talk or use something, drag the screen to look around, pinch to zoom.
 - Computer: W A S D or arrow keys to walk, Enter for the pop-up button, Q and E to turn, or click where you want to go. U turns sound on and off.
 
@@ -21,7 +24,7 @@ Then open http://localhost:8140
 - js/life.js: weather, daily wishes, street moments, phone calls, weekly gatherings and home items
 - js/moves.js: the Take It Outside missions
 - js/data.js: neighbors, traits, items and links
-- index.html: the opening screen (assets/open-*.webp is a picture of the live opening shot, drawn by the game)
+- index.html: the opening screen, the summary, and the "How it works / Why we made it" sheet (assets/how-*.webp are real screens from the game; assets/umu-crest.webp is the UMU shield; assets/open-*.webp is a picture of the live opening shot, drawn by the game)
 - style.css: colors and layout
 
 If you ever replace a file in assets/, raise the number in `block-big-1` at the top of sw.js, so returning players get the new one.

@@ -8,3 +8,4 @@
 - Town, code, icons and sounds: made for this game.
 
 Every person in the game is invented.
+- UMU shield: Urban Missionary University. All rights reserved.
