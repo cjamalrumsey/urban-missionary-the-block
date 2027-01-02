@@ -1,5 +1,6 @@
 // People. Realistic models come from avatars.js; the drawn people below are the backup if a model cannot load.
 import * as THREE from 'three';
+import { buildLook, attachHair, dropLook, paintLook } from './body.js';
 import { ready, failed, loadAvatar, loadClips, makeAvatar, animateAvatar, release, motionReady } from './avatars.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -49,11 +50,19 @@ let MAT;
 
 let LOD = 1; const sg = n => Math.max(5, Math.round(n * LOD));
 export function makePerson(o = {}) {
-  if (!o.av) return drawPerson(o); let gone = 0;
+  if (o.look) return ownPerson(o); if (!o.av) return drawPerson(o); let gone = 0;
   const p = { root: new THREE.Group(), B: {}, look: o, height: o.h || (o.female ? 1.68 : 1.78), phase: Math.random() * 6, sp: 0, talk: 0, pose: 'stand', wasStep: 0, dispose() { gone = 1; p.root.removeFromParent(); if (p.bones) { p.mesh.skeleton.dispose(); release(o.av); } else p.drawn?.dispose(); } };
   const put = m => { if (gone) return; if (m && motionReady(o.female)) makeAvatar(p, m, o); else { const d = p.drawn = drawPerson(o); p.root.add(d.mesh); Object.assign(p, { B: d.B, mesh: d.mesh, height: d.height }); } };
   if (failed[o.av] || failed[o.female ? 'clips_f' : 'clips_m']) put(null); else if (ready[o.av] && motionReady(o.female)) put(ready[o.av]); else Promise.all([loadAvatar(o.av), loadClips(o.female)]).then(([m]) => put(m)); return p;
 }
+/* the player: built from parts */
+function ownPerson(o) {
+  let gone = 0; const f = o.look.f, p = { root: new THREE.Group(), B: {}, look: o, own: 2, height: o.h || (f ? 1.68 : 1.78), phase: Math.random() * 6, sp: 0, talk: 0, pose: 'stand', wasStep: 0, dispose() { gone = 1; p.disposed = true; p.root.removeFromParent(); if (p.bones) { p.mesh.skeleton.dispose(); dropLook(p.m); } } };
+  Promise.all([buildLook(o.look), loadClips(f)]).then(([m]) => { if (gone) return dropLook(m); makeAvatar(p, m, { h: o.h, female: !!f }); attachHair(p, m); p.onready?.(); }).catch(e => { console.warn('own person', e.message); if (!gone) setTimeout(() => { if (!gone) ownAgain(p, o); }, 1500); }); return p;
+}
+function ownAgain(p, o) { Promise.all([buildLook(o.look), loadClips(o.look.f)]).then(([m]) => { if (p.disposed) return; makeAvatar(p, m, { h: o.h, female: !!o.look.f }); attachHair(p, m); p.onready?.(); }).catch(() => 0); }
+/* swap the parts on someone who is already standing there, so changing a shirt never blinks */
+export async function rebuild(p, look) { const turn = p.turnNo = (p.turnNo || 0) + 1, m = await buildLook(look); if (p.disposed || turn !== p.turnNo) { dropLook(m); return false; } const old = p.m, mesh = p.mesh, gear = p.gear; for (const g of gear || []) g.removeFromParent(); p.gear = []; mesh?.removeFromParent(); mesh?.skeleton.dispose(); const keep = { w: p.w, ct: p.ct, act: p.act, seed: p.seed }; makeAvatar(p, m, { h: look.h, female: !!look.f }); Object.assign(p, keep); attachHair(p, m); if (old && old !== m) dropLook(old); return true; }
 export function drawPerson(o = {}) {
   LOD = o.lod || 1;
   const L = { skin: '#8a5b42', hair: '#17110f', style: 'fade', top: '#5b7f95', topStyle: 'tee', shirt: '#eee7db', bottom: '#30343f', shoe: '#2c2826', ...o };

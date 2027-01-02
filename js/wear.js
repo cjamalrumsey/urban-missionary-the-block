@@ -1,6 +1,7 @@
 // What people wear: shirt, pants and shoe colors, prints on the shirt, and things for the head, face, neck and back. Any mix goes together.
 import * as THREE from 'three';
 import { S } from './state.js';
+import { wholeLook, paintLook } from './body.js';
 
 /* [name, what opens it (none = open from the start), how to get it] */
 export const WEAR = {
@@ -18,7 +19,7 @@ export const opened = (slot, k) => { const w = WEAR[slot].L[k]; return !!w && (!
 /* a look from any version of the game, made whole */
 export function tidy(l = {}) {
   const L = { av: 'marcus', f: 0, h: 1.78, color: '', pants: '', shoes: '', print: 'none', hat: 'none', hatc: GEARC[0], eyes: 'none', neck: 'none', bag: 'none', bagc: GEARC[0], build: 1, voice: 0, ...l }; const x = l.extra; if (x && x !== 'none' && !l.hat) { if (x === 'cap' || x === 'beanie') L.hat = x; if (x === 'glasses') L.eyes = x; if (x === 'backpack') L.bag = x; } delete L.extra;
-  for (const k in WEAR) if (!WEAR[k].L[L[k]]) L[k] = 'none'; for (const k of ['color', 'pants', 'shoes', 'hatc', 'bagc']) if (!/^(#[0-9a-f]{6})?$/i.test(L[k])) L[k] = ''; L.hatc ||= GEARC[0]; L.bagc ||= GEARC[0]; L.h = Math.max(1.5, Math.min(2, +L.h || 1.78)); if (!BUILD[L.build]) L.build = 1; L.voice = Math.max(-2, Math.min(2, +L.voice || 0)); return L;
+  for (const k in WEAR) if (!WEAR[k].L[L[k]]) L[k] = 'none'; for (const k of ['color', 'pants', 'shoes', 'hatc', 'bagc']) if (!/^(#[0-9a-f]{6})?$/i.test(L[k])) L[k] = ''; L.hatc ||= GEARC[0]; L.bagc ||= GEARC[0]; L.h = Math.max(1.5, Math.min(2, +L.h || 1.78)); if (!BUILD[L.build]) L.build = 1; L.voice = Math.max(-2, Math.min(2, +L.voice || 0)); return wholeLook(L);
 }
 
 const M = (c, r = .8, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -95,7 +96,10 @@ diffuseColor.rgb=c;}`);
   }; c.customProgramCacheKey = () => 'dressed2'; return c; });
 }
 export function dress(p, look) {
-  if (!p.bones) return; own(p); const u = p.cloth, L = look, set = (k, i, v) => { u.uOn.value.setComponent(i, v ? 1 : 0); if (v) u[k].value.set(v); }; set('uTop', 0, L.color); set('uLeg', 1, L.pants); set('uShoe', 2, L.shoes); const pr = L.print || 'none'; u.uPr.value = PRINTS.indexOf(pr); u.uPat.value = { stripe: 1, split: 2, block: 3 }[pr] || 0; { const c = new THREE.Color(L.color || '#8b8f94'), k = c.r * .3 + c.g * .6 + c.b * .1; u.uTwo.value.set(k > .3 ? '#1c1d20' : '#f1ede2'); }
+  if (!p.bones) return; const L = look; if (p.own === 2) { paintLook(p.m, L, prints()); return gearUp(p, L); } own(p); const u = p.cloth, set = (k, i, v) => { u.uOn.value.setComponent(i, v ? 1 : 0); if (v) u[k].value.set(v); }; set('uTop', 0, L.color); set('uLeg', 1, L.pants); set('uShoe', 2, L.shoes); const pr = L.print || 'none'; u.uPr.value = PRINTS.indexOf(pr); u.uPat.value = { stripe: 1, split: 2, block: 3 }[pr] || 0; { const c = new THREE.Color(L.color || '#8b8f94'), k = c.r * .3 + c.g * .6 + c.b * .1; u.uTwo.value.set(k > .3 ? '#1c1d20' : '#f1ede2'); }
+  gearUp(p, L);
+}
+function gearUp(p, L) {
   for (const g of p.gear || []) { g.removeFromParent(); g.traverse(o => { o.geometry?.dispose(); if (o.material && !o.material.map) o.material.dispose(); }); } p.gear = [];
   for (const [k, c] of [[L.hat, L.hatc], [L.eyes], [L.neck], [L.bag, L.bagc]]) { const f = k && k !== 'none' && GEAR[k]; if (!f) continue; const [i, g, x, y, z] = f(c || GEARC[0], measure(p.m)), iq = new THREE.Quaternion().setFromRotationMatrix(p.m.inv[i]), holder = new THREE.Group(); holder.quaternion.copy(iq); holder.position.set(x, y, z).applyQuaternion(iq); holder.add(g); p.bones[i].add(holder); p.gear.push(holder); }
   if (L.build !== undefined && p.mesh.isMesh) { const b = (BUILD[L.build] || BUILD[1])[1], k = p.k; p.mesh.scale.set(k * b, k, k * b); }

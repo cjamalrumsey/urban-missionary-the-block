@@ -52,12 +52,16 @@ async function build(j) {
   { const c = headAt(j.rest); for (const [k, s, l] of j.parts) if (k === 'hair') for (let i = s; i < s + l; i++) { const v = qi[i], x = P[v * 3] - c[0], y = P[v * 3 + 1] - c[1], z = P[v * 3 + 2] - c[2], q = 127 / (Math.hypot(x, y, z) || 1); N4[v * 4] = x * q; N4[v * 4 + 1] = y * q; N4[v * 4 + 2] = z * q; } } // loose strands are lit like the round head under them
   const T = {}; await Promise.all(Object.keys(j.tex).map(async k => { T[k] = await texture(j.tex[k], !/(N|A)$/.test(k), small && !j.src.startsWith('w') ? (k === 'body' ? 512 : /N$/.test(k) ? 256 : 0) : 0); }));
   const soft = k => k === 'hair' || k === 'glass', mats = [], hmats = []; let hg = null; for (const [k, s, c] of j.parts) { if (soft(k)) { if (!hg) { hg = new THREE.BufferGeometry(); for (const q in g.attributes) hg.setAttribute(q, g.attributes[q]); hg.setIndex(g.index); } hg.addGroup(s, c, hmats.length); hmats.push(material(k, T)); } else { g.addGroup(s, c, mats.length); mats.push(material(k, T)); } }
+  return wearRig({ g, mats, hg, hmats, top: j.mx[1] }, j.rest);
+}
+/* give a body its skeleton */
+export function wearRig(m, R) {
   // bind pose
-  const W = [], rest = j.rest.map(r => r && ({ p: r[0], v: new THREE.Vector3(r[1], r[2], r[3]), q: new THREE.Quaternion(r[4], r[5], r[6], r[7]).normalize() }));
+  const W = [], rest = R.map(r => r && ({ p: r[0], v: new THREE.Vector3(r[1], r[2], r[3]), q: new THREE.Quaternion(r[4], r[5], r[6], r[7]).normalize() }));
   rest.forEach((r, i) => { W[i] = r ? new THREE.Matrix4().compose(r.v, r.q, new THREE.Vector3(1, 1, 1)) : new THREE.Matrix4(); if (r && r.p >= 0) W[i].premultiply(W[r.p]); });
   const inv = W.map(m => m.clone().invert()), hq = new THREE.Quaternion().setFromRotationMatrix(W[HEAD]).invert(); // model axes seen from inside the head
   const dn = new THREE.Vector3(0, -1, 0).applyQuaternion(hq), rx = new THREE.Vector3(1, 0, 0).applyQuaternion(hq), ry = new THREE.Vector3(0, 1, 0).applyQuaternion(hq), W5 = rest[HEAD].p, nq = new THREE.Quaternion().setFromRotationMatrix(W[W5]).invert(), fw = { [HEAD]: new THREE.Vector3(0, 0, 1).applyQuaternion(hq), [W5]: new THREE.Vector3(0, 0, 1).applyQuaternion(nq) };
-  return { g, mats, hg, hmats, rest, inv, dn, rx, ry, fw, hip: rest[0].v.y, top: j.mx[1], eye: W[HEAD].elements[13] + .1 };
+  return Object.assign(m, { rest, inv, dn, rx, ry, fw, hip: rest[0].v.y, eye: W[HEAD].elements[13] + .1 });
 }
 function material(kind, T) {
   const m = new THREE.MeshStandardMaterial({ map: T[kind], normalMap: T[kind + 'N'] || null, roughness: kind === 'head' ? .62 : kind === 'hair' ? .55 : .84, metalness: 0 });
@@ -80,10 +84,14 @@ export async function warm(list) { await Promise.all(list.map(n => store[n] ? 0 
 const CLIPS = [], clipP = [], ANIM = 43; // 0: men, 1: women
 export function loadClips(f) { f = f ? 1 : 0; const n = ['clips_m', 'clips_f'][f]; return clipP[f] ||= getJSON(n).then(async j => { const d = new Int16Array(await inflate(j.data)); delete failed[n]; return CLIPS[f] = { c: j.clips, d }; }).catch(e => { console.warn('motion', e.message); miss(n); clipP[f] = null; return null; }); }
 
+/* the second set of moves: laughing, clapping, dancing, looking around. It comes in once you're playing */
+const more = []; export function loadMoves(f) { f = f ? 1 : 0; return more[f] ||= Promise.all([loadClips(f), getJSON('p/clips2_' + 'mf'[f])]).then(async ([A, j]) => { A.more = { c: j.clips, d: new Int16Array(await inflate(j.data)) }; }).catch(() => { more[f] = null; }); }
+export const clipOf = (f, k) => { const S = CLIPS[f ? 1 : 0]; return S && (S.c[k] || S.more?.c[k]); };
+
 const acc = new Float32Array(ANIM * 4), ap = [0, 0, 0], q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v1 = new THREE.Vector3();
 let total = 0;
 function add(set, key, t, w) { // blend one clip into the accumulator
-  const c = set.c[key]; if (!c || w < .004) return; const d = set.d, f = ((t / c.d) % 1 + 1) % 1 * c.n, i = Math.floor(f) % c.n, k = (i + 1) % c.n, u = f - Math.floor(f); total += w;
+  let c = set.c[key]; if (!c && set.more) { set = set.more; c = set.c[key]; } if (!c || w < .004) return; const d = set.d, f = ((t / c.d) % 1 + 1) % 1 * c.n, i = Math.floor(f) % c.n, k = (i + 1) % c.n, u = f - Math.floor(f); total += w;
   for (let a = 0; a < 3; a++) ap[a] += (d[c.p + i * 3 + a] * (1 - u) + d[c.p + k * 3 + a] * u) * 1e-4 * w;
   for (let b = 0; b < ANIM; b++) {
     const at = c.t[b * 2]; if (at < 0) continue; const one = c.t[b * 2 + 1] === 1, A = at + (one ? 0 : i * 4), B = at + (one ? 0 : k * 4), o = b * 4; let x = d[A], y = d[A + 1], z = d[A + 2], q = d[A + 3];
