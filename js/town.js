@@ -2,11 +2,14 @@
 import * as THREE from 'three';
 import { Builder, canvasTex, tree, bush, flowers, pine, carGeo, makeBus, BUS, glow, mat, rnd, pick, lerp } from './kit.js';
 import { place, loadKit, has } from './props.js';
+import { buildCity, stepCity } from './city.js';
+import { buildRide } from './ride.js';
 
 export const scene = new THREE.Scene(), proxies = new THREE.Scene();
 export const blds = {}, SPOT = {}, objs = [], PLACE = {}, projects = {};
 const blocks = [], zones = [], furn = [];            // furn: [group, prop, [x,y,z,ry,s,tint]]
 const Y = .15, H = 3.05;
+export const solids = blocks;
 const solid = (x0, z0, x1, z1) => blocks.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
 
 /* ---------- height of the ground ---------- */
@@ -222,8 +225,8 @@ function traffic() {
 }
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), S1 = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3();
 export const busHook = { atStop: null };
-export function stepTown(dt, t, night, people) {
-  glow.t.value = t; lightRooms(night);
+export function stepTown(dt, t, night, people, focus) {
+  glow.t.value = t; lightRooms(night); if (focus) stepCity(dt, t, night, people, focus);
   for (const c of cars) { let v = c.v; const ahead = c.x + c.dir * 5; if (people.some(p => Math.abs(p.z - c.lane) < 1.9 && (p.x - c.x) * c.dir > 0 && (p.x - c.x) * c.dir < 9)) v = 0; for (const o of cars) if (o !== c && o.dir === c.dir && (o.x - c.x) * c.dir > 0 && (o.x - c.x) * c.dir < 8) v = Math.min(v, o.s ?? o.v); if (T.b.st !== 'far' && c.dir < 0 && (T.b.x - c.x) * c.dir > 0 && (T.b.x - c.x) * c.dir < 11) v = 0; c.s = lerp(c.s ?? v, v, Math.min(1, dt * 2.5)); c.x += c.dir * c.s * dt; if (Math.abs(c.x) > 150) c.x = -c.dir * 149; c.g.position.set(c.x, .02, c.lane); c.g.rotation.y = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
   T.hx.forEach((h, i) => { h.x += h.d * h.v * dt; if (Math.abs(h.x) > 162) h.x = -h.d * 161; M.compose(P.set(h.x, blds.under.open && h.x > 5 && h.x < 42 ? -20 : 7.15, h.z), Q.setFromAxisAngle(UP, h.d > 0 ? 0 : Math.PI), S1); for (const m of T.hw) m.setMatrixAt(i, M); }); for (const m of T.hw) m.instanceMatrix.needsUpdate = true;
   const b = T.b, stopX = 23 - BUS.door; if (b.st === 'far') { b.w -= dt; if (b.w < 0) { b.st = 'in'; b.x = 150; } } else if (b.st === 'in') { const d = b.x - stopX, v = Math.min(9, Math.max(.35, d * .7)); b.x -= v * dt; T.bus.userData.roll(v * dt); if (d < .05) { b.st = 'stop'; b.w = 6; busHook.atStop?.(); } } else if (b.st === 'stop') { b.w -= dt; T.bus.userData.doors(Math.min(1, Math.min(6 - b.w, b.w) * 1.5)); if (b.w < 0) { b.st = 'out'; b.v = .5; T.bus.userData.doors(0); } } else { b.v = Math.min(9, b.v + dt * 2); b.x -= b.v * dt; T.bus.userData.roll(b.v * dt); if (b.x < -160) { b.st = 'far'; b.w = 28; } } T.bus.position.x = b.x; T.bus.position.z = 2.3; T.bus.visible = b.st !== 'far'; T.bus.rotation.y = -Math.PI / 2;
@@ -256,7 +259,7 @@ function moreSpots() {
   obj('churchsteps', 'Church steps', 15, -7.6, 3, .3, 1, { use: [16.2, -6.9, Math.PI] }); obj('busback', 'Bus home', PX - 7, 14, 2, 2.4, 2, { use: [PX - 5.4, 13, -Math.PI / 2] }); obj('packed', 'Camp kitchen', 21, -48.4, 2.6, 1, .8, { use: [21, -47.6, Math.PI] });
 }
 export async function buildTown(step) {
-  const first = loadKit('street'), props = loadKit('props'), rooms = loadKit('rooms'); let n = 0; for (const f of [streets, homes, shops, moreSpots, park, garden, underpass, city, prison, traffic, makeGrids]) { f(); await step?.(++n / 16); } for (const k in projects) { const p = projects[k]; for (const m of [...p.on, ...p.off]) if (!m.parent) scene.add(m); setProject(k, false); }
+  const first = loadKit('street'), props = loadKit('props'), rooms = loadKit('rooms'); let n = 0; for (const f of [streets, homes, shops, moreSpots, park, garden, underpass, city, prison, traffic, () => { buildCity(solid); buildRide(); }, makeGrids]) { f(); await step?.(++n / 17); } for (const k in projects) { const p = projects[k]; for (const m of [...p.on, ...p.off]) if (!m.parent) scene.add(m); setProject(k, false); }
   for (const [x, z, r] of dots) { const m = poolAt(x, z, r); m.position.set(x, .17, z); m.renderOrder = 1; scene.add(m); }
   await Promise.race([first, new Promise(r => setTimeout(r, 4000))]); await step?.(1); const by = new Map(); for (const [g, id, v] of furn) { const k = g.uuid + id; if (!by.has(k)) by.set(k, [g, id, []]); by.get(k)[2].push(v); }
   const up = new Set(), fill = async () => { for (const q of by.values()) if (!up.has(q) && has(q[1])) { up.add(q); await place(...q); await new Promise(r => setTimeout(r)); } }; props.then(fill).then(() => rooms).then(fill); // things on the street, then the insides, arrive while you are on the title screen

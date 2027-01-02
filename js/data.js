@@ -1,7 +1,7 @@
 // The people, the needs, the traits, the thought traps. Everyone here is invented.
 const F = { female: true };
 export const CAST = {
-  odessa: { n: 'Miss Odessa', full: 'Odessa Bright', av: 'ruth', ...F, h: 1.62, role: 'Forty-one years on this block', home: 'odessa' },
+  odessa: { n: 'Miss Odessa', full: 'Odessa Bright', av: 'ruth', ...F, h: 1.62, role: 'Forty-one years on this street', home: 'odessa' },
   tone: { n: 'Tone', full: 'Anthony "Tone" Mercer', av: 'w3', role: 'Barber. Everybody\'s big brother' },
   pastor: { n: 'Pastor Grant', full: 'Pastor Ellis Grant', av: 'ellis', role: 'New Hope Church' },
   tasha: { n: 'Tasha', full: 'Tasha Coleman', av: 'tasha', ...F, role: 'Your ministry partner. Safety lead' },
@@ -50,7 +50,7 @@ export const TRAPS = {
   score: ['The Scoreboard', 'Only three people came. We failed.', 'I\'m called to be faithful. Every number is a person.', '1 Corinthians 4:2'],
   all: ['All-or-Nothing', 'He relapsed. It was all a waste.', 'Change is a process. Love is never wasted.', 'Galatians 6:9'],
   mind: ['The Mind-Reader', 'They don\'t want me here.', 'I don\'t know that until I ask and listen.', 'James 1:19'],
-  fortune: ['The Fortune-Teller', 'Nothing will ever change on this block.', 'I can plan wisely and trust God with tomorrow.', 'Proverbs 22:3'],
+  fortune: ['The Fortune-Teller', 'Nothing will ever change on this street.', 'I can plan wisely and trust God with tomorrow.', 'Proverbs 22:3'],
   label: ['The Label', 'Those people always do this.', 'This is one person, made in the image of God. What\'s their name?', 'Genesis 1:27'],
   imposter: ['The Imposter', 'With my past, who am I to do this?', 'What I survived may be the very thing that lets me sit with somebody.', '2 Corinthians 5:17'],
   should: ['The Should', 'If I had real faith, I wouldn\'t need rest.', 'Jesus told tired workers to come away and rest.', 'Mark 6:31'],

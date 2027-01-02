@@ -11,12 +11,12 @@ import { sound } from './audio.js';
 import { calm, buzz } from './prefs.js';
 
 /* ---------- levels ---------- */
-export const RANKS = [[0, 'New on the block'], [150, 'Seen around'], [350, 'Regular'], [600, 'Known by name'], [900, 'Good neighbor'], [1300, 'Porch company'], [1800, 'Trusted'], [2400, 'Block family'], [3400, 'Light on the block'], [5000, 'Urban missionary']];
+export const RANKS = [[0, 'New around here'], [150, 'Seen around'], [350, 'Regular'], [600, 'Known by name'], [900, 'Good neighbor'], [1300, 'Porch company'], [1800, 'Trusted'], [2400, 'Family around here'], [3400, 'Light on the neighborhood'], [5000, 'Urban missionary']];
 export const rankAt = (x = S.xp) => { let i = 0; while (i + 1 < RANKS.length && x >= RANKS[i + 1][0]) i++; return i; };
 export const toNext = () => { const i = rankAt(), a = RANKS[i][0], b = RANKS[i + 1]?.[0]; return b ? [S.xp - a, b - a] : [1, 1]; };
 const locks = () => new Set(Object.keys(WEAR).flatMap(s => Object.keys(WEAR[s].L).filter(k => WEAR[s].L[k][1]?.(S)).map(k => WEAR[s].L[k][0])));
 let had = null; export function points(n) {
-  if (!S.name) return; const a = rankAt(); S.xp += Math.round(n); const b = rankAt(); fire('xp', n); if (b > a) { sound.rank(); buzz([40, 60, 40]); confetti(); G.ui.toast(`Level ${b + 1}: ${RANKS[b][1]}`, 'The block knows you a little better now.', 'star', 7000); memo('star', `Reached level ${b + 1}, ${RANKS[b][1]}.`); }
+  if (!S.name) return; const a = rankAt(); S.xp += Math.round(n); const b = rankAt(); fire('xp', n); if (b > a) { sound.rank(); buzz([40, 60, 40]); confetti(); G.ui.toast(`Level ${b + 1}: ${RANKS[b][1]}`, 'The neighborhood knows you a little better now.', 'star', 7000); memo('star', `Reached level ${b + 1}, ${RANKS[b][1]}.`); }
 }
 /* something new to wear? */
 function news() { const L = locks(); if (had) for (const k of L) if (!had.has(k)) G.ui.toast('New in your closet: ' + k, 'Change clothes at home, or in Settings.', 'cut', 7000); had = L; }
@@ -28,15 +28,15 @@ on('fullday', () => bump('full'));
 /* ---------- badges ---------- [name, how, icon, () => [so far, needed]] */
 const kin = n => Object.keys(S.rel).filter(k => CAST[k] && tier(S.rel[k].t) >= n).length, met = () => Object.keys(S.rel).filter(k => CAST[k] && S.rel[k].met).length, st = k => S.st[k] || 0, sides = () => Object.keys(SIDE).filter(k => S.done[k]).length, field = () => Object.keys(S.field).length;
 export const BADGES = {
-  b1: ['Lights on', 'Light your first block', 'star', () => [S.ch - 1, 1]], b4: ['Halfway down the row', 'Light 4 blocks', 'star', () => [S.ch - 1, 4]], b8: ['The block is lit', 'Light all 8 blocks', 'star', () => [S.ch - 1, 8]],
+  b1: ['Lights on', 'Light your first streetlight', 'star', () => [S.ch - 1, 1]], b4: ['Halfway down the row', 'Light 4 streetlights', 'star', () => [S.ch - 1, 4]], b8: ['The street is lit', 'Light all 8 streetlights', 'star', () => [S.ch - 1, 8]],
   n5: ['Names before needs', 'Meet 5 neighbors', 'social', () => [met(), 5]], n14: ['Everybody knows you', 'Meet 14 neighbors', 'people', () => [met(), 14]], hey: ['Good morning', 'Say hello 25 times', 'social', () => [st('hey'), 25]],
   f1: ['Somebody\'s friend', 'Make 1 friend', 'heart', () => [kin(3), 1]], f5: ['Pull up a chair', 'Make 5 friends', 'heart', () => [kin(3), 5]], fam: ['Like family', 'Become family to 3 neighbors', 'home', () => [kin(4), 3]],
   s1: ['Speed of trust', 'Finish a side quest', 'quest', () => [sides(), 1]], s5: ['On their time', 'Finish 5 side quests', 'quest', () => [sides(), 5]], s10: ['No small things', 'Finish every side quest', 'quest', () => [sides(), Object.keys(SIDE).length]],
   ears: ['Good ears', 'Get every answer right in 5 conversations', 'ask', () => [st('ears'), 5]], recall: ['You remembered', 'Remember what 3 neighbors told you', 'notes', () => [st('recall'), 3]], traps: ['Flip the script', 'Flip all 10 thought traps', 'spirit', () => [Object.keys(TRAPS).filter(k => S.traps[k]).length, Object.keys(TRAPS).length]],
   sweep: ['Broom before microphone', 'Sweep 5 times', 'broom', () => [st('sweep'), 5]], pray: ['Eyes open', 'Pray 15 times', 'spirit', () => [st('pray'), 15]], plates: ['Food travels', 'Give away 5 plates', 'food', () => [st('plates'), 5]], socks: ['Wool, not cotton', 'Give away 5 pairs of socks', 'drop', () => [st('socks'), 5]],
-  sunday: ['Sit down and receive', 'Worship on 2 Sundays', 'spirit', () => [st('sunday'), 2]], full: ['A full day', 'Finish all three wishes on 3 days', 'sun', () => [st('full'), 3]], week: ['Still here', 'Live on the block for 14 days', 'home', () => [S.day + 1, 14]], home: ['Make it home', 'Fix up your whole place', 'home', () => [comfort(), Object.keys(HOME).length]],
+  sunday: ['Sit down and receive', 'Worship on 2 Sundays', 'spirit', () => [st('sunday'), 2]], full: ['A full day', 'Finish all three wishes on 3 days', 'sun', () => [st('full'), 3]], week: ['Still here', 'Live on the neighborhood for 14 days', 'home', () => [S.day + 1, 14]], home: ['Make it home', 'Fix up your whole place', 'home', () => [comfort(), Object.keys(HOME).length]],
   l5: ['Lights in the corners', 'Find 5 hidden lights', 'eye', () => [Object.keys(S.bulbs).length, 5]], l20: ['Nobody missed one', 'Find all 20 hidden lights', 'eye', () => [Object.keys(S.bulbs).length, BULBS.length]], hoop: ['So you can hear it go in', 'Hit 8 of 10 at the hoop', 'ball', () => [S.best.hoops || 0, 8]], beat: ['In the pocket', 'Score 90 in the beat game', 'music', () => [S.best.beat || 0, 90]],
-  photo: ['Names before photos', 'Take a picture in photo mode', 'eye', () => [st('photo'), 1]], skill: ['Craftsman', 'Max out a skill', 'tools', () => [Math.floor(Math.max(...Object.keys(SKILLS).map(k => S.skills[k]))), 10]], real: ['For real, for real', 'Log 1 mission done on your own block', 'sun', () => [field(), 1]], real10: ['Taken outside', 'Log 10 missions done on your own block', 'sun', () => [field(), 10]]
+  photo: ['Names before photos', 'Take a picture in photo mode', 'eye', () => [st('photo'), 1]], skill: ['Craftsman', 'Max out a skill', 'tools', () => [Math.floor(Math.max(...Object.keys(SKILLS).map(k => S.skills[k]))), 10]], real: ['For real, for real', 'Log 1 mission done on your own neighborhood', 'sun', () => [field(), 1]], real10: ['Taken outside', 'Log 10 missions done on your own neighborhood', 'sun', () => [field(), 10]]
 };
 export const earned = () => Object.keys(BADGES).filter(k => S.badges?.[k]).length;
 let bt = 3; export function stepBadges(dt) {

@@ -115,17 +115,22 @@ export function makeAvatar(p, m, L) {
   if (m.hg) { const h = new THREE.SkinnedMesh(m.hg, m.hmats); h.bind(mesh.skeleton, new THREE.Matrix4()); h.boundingSphere = mesh.boundingSphere; h.receiveShadow = true; mesh.add(h); } // loose hair is drawn apart: it must not throw hard shadows on the head
   const k = (L.h || m.top) / m.top; mesh.scale.setScalar(k); p.root.add(mesh); m.use = (m.use || 0) + 1; m.at = ++clock; p.mesh = mesh; p.height = (m.eye + .135) * k; p.k = k; p.bones = bones; p.m = m; p.set = L.female ? 1 : 0; p.w = { idle: 1 }; p.seed = p.seed || Math.random() * 40; p.ct = p.seed; p.blink = 1 + Math.random() * 3; p.mouth = 0; animateAvatar(p, .001, 0, 0);
 }
+const STANDS = ['look', 'look2', 'think', 'stretch', 'scratch', 'wait', 'yawn', 'dust', 'easy', 'look', 'nod'], SITS = ['sitlook', 'sitwait', 'sitthink'];
 export function animateAvatar(p, dt, t, speed) {
   const S = CLIPS[p.set]; if (!S) return; const B = p.bones, m = p.m, C = S.c; p.sp += (speed - p.sp) * Math.min(1, dt * 8); const s = p.sp / p.k; p.ct += dt;
   // which clips play, and how much
   const mv = smooth(.05, .5, s), run = smooth(2.1, 3.4, s), still = 1 - mv, T = {}; const tk = Math.min(1, p.talk);
-  if (mv) { T.walk = mv * (1 - run); T.run = mv * run; } const base = p.pose === 'sit' ? 'sit' : p.pose === 'phone' ? (tk > .2 || p.call ? 'call' : 'text') : p.mood === 'sad' ? 'listenSad' : p.pose === 'cross' ? 'idle2' : p.listen ? 'listen' : 'idle';
+  const X = S.more?.c, gait = X && p.seed % 5 > 3.4 ? 'cool' : X && p.seed % 5 > 2.5 ? 'stroll' : 'walk', fast = X ? smooth(4, 5, s) : 0;
+  if (mv) { T[gait] = mv * (1 - run); T.run = mv * run * (1 - fast); if (fast) T.fast = mv * run * fast; } const base = p.pose === 'sit' ? 'sit' : p.pose === 'phone' ? (tk > .2 || p.call ? 'call' : 'text') : p.mood === 'sad' ? 'listenSad' : p.pose === 'cross' ? 'idle2' : p.listen ? 'listen' : 'idle';
   if (still) { const g = p.pose === 'sit' || p.pose === 'phone' ? 0 : tk; if (g) T[p.mood === 'sad' ? 'talkSad' : p.seed % 2 > 1 ? 'talk2' : 'talk'] = still * g; T[base] = (T[base] || 0) + still * (1 - g); }
-  if (p.act && C[p.act.k]) { p.act.t += dt; const D = C[p.act.k].d, a = smooth(0, .25, p.act.t) * smooth(D, D - .35, p.act.t); for (const k in T) T[k] *= 1 - a; T[p.act.k] = a; if (p.act.t >= D) p.act = null; }
+  /* standing or sitting around, people do small things: look down the street, stretch, think, check the time */
+  if (X && !p.act && still > .98 && !tk && !p.listen && !p.held && p.mood !== 'sad' && !p.calm && (p.idleT = (p.idleT ?? 3 + p.seed % 9) - dt) < 0) { p.idleT = 7 + Math.random() * 12; const L = p.pose === 'sit' ? SITS : p.pose === 'stand' || p.pose === 'cross' ? STANDS : null; if (L) p.act = { k: L[Math.random() * L.length | 0], t: 0, idle: 1 }; }
+  if (p.act?.idle && (mv > .05 || tk > .1 || p.held)) { p.act.k in p.w && (p.out = 1); p.act = null; }
+  const AC = p.act && (C[p.act.k] || X?.[p.act.k]); if (AC) { p.act.t += dt; const D = AC.d, a = smooth(0, .25, p.act.t) * smooth(D, D - .35, p.act.t); for (const k in T) T[k] *= 1 - a; T[p.act.k] = a; if (p.act.t >= D) p.act = null; }
   const e = 1 - Math.exp(-dt * 7); for (const k in T) if (!(k in p.w)) p.w[k] = 0; for (const k in p.w) { p.w[k] += ((T[k] || 0) - p.w[k]) * (p.act && k === p.act.k || dt < .002 ? 1 : e); if (p.w[k] < .003 && !T[k]) delete p.w[k]; }
-  if (s > .02) { const stride = (C.walk.sp * C.walk.d) * (1 - run) * (1 + .22 * Math.min(1, s / 2)) + run * C.run.sp * C.run.d * (1 + .11 * Math.max(0, s - 2.6)); p.phase += dt * s / stride * Math.PI * 2; }
+  if (s > .02) { const GA = C[gait] || X[gait], stride = (GA.sp * GA.d) * (1 - run) * (1 + .22 * Math.min(1, s / 2)) + run * C.run.sp * C.run.d * (1 + .11 * Math.max(0, s - 2.6)); p.phase += dt * s / stride * Math.PI * 2; }
   acc.fill(0); ap[0] = ap[1] = ap[2] = 0; total = 0; const ph = p.phase / (Math.PI * 2);
-  for (const k in p.w) add(S, k, k === 'walk' || k === 'run' ? ph * C[k].d : p.act && k === p.act.k ? p.act.t : p.ct, p.w[k]);
+  for (const k in p.w) add(S, k, k === 'walk' || k === 'run' || k === 'fast' || k === 'cool' || k === 'stroll' ? ph * (C[k] || X?.[k] || C.walk).d : p.act && k === p.act.k ? p.act.t : p.ct, p.w[k]);
   if (total < .01) return; const hk = m.hip / C.idle.hip;
   B[0].position.set(ap[0] / total * hk, ap[1] / total * hk, ap[2] / total * hk);
   for (let b = 0; b < ANIM; b++) { const o = b * 4, x = acc[o], y = acc[o + 1], z = acc[o + 2], w = acc[o + 3], l = Math.hypot(x, y, z, w); if (l > .01) B[b].quaternion.set(x / l, y / l, z / l, w / l); }

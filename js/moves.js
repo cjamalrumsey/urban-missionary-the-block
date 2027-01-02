@@ -1,4 +1,4 @@
-// 100 moves for the real block, from Carl Jamal's "100 Urban Missionary Tips" (UMU app). Shown in the game as field missions.
+// 100 moves for the real neighborhood, from Carl Jamal's "100 Urban Missionary Tips" (UMU app). Shown in the game as field missions.
 export const PARTS = ['The Missionary', 'The Neighborhood', 'The Relationships', 'The Wall and the Way Home', 'The Long Game'];
 export const MOVES = [
     'Look at your last ministry update or social post. Did it honor the people in it, or use them? Rewrite one so it tells a story with dignity.',
@@ -23,7 +23,7 @@ export const MOVES = [
     'Do something just for fun with your neighbors this week. No agenda.',
     'If you can\'t move in, spend one regular weekly block of time in the neighborhood. Same place, same time.',
     'Ask three long-time residents, “What was this street like 20 years ago?”',
-    'Map ten assets on your block (people, places and businesses) before you write down one need.',
+    'Map ten assets on your neighborhood (people, places and businesses) before you write down one need.',
     'Visit one gatekeeper this week just to introduce yourself and ask for their wisdom, not their help.',
     'In your next three conversations, ask two follow-up questions before you share anything about yourself.',
     'Ask a young person to teach you three phrases you hear but don\'t fully understand.',
@@ -91,12 +91,12 @@ export const MOVES = [
     'Brainstorm one earned-income idea that also creates opportunity for people in your community.',
     'Set up one simple system (a spreadsheet or app) to track relationships, follow-ups and milestones.',
     'For your next post, feature a win from the community, told the way they\'d want it told.',
-    'Do a prayer walk on your block this week, praying for each house and business you pass.',
+    'Do a prayer walk on your neighborhood this week, praying for each house and business you pass.',
     'Learn the names of three city workers on your route and thank them personally.',
     'Pick one local business to be a regular at. Learn the owner\'s name and story.',
     'Memorize the closest food pantry, shelter, clinic and re-entry office to your neighborhood.',
     'Offer one class or session this quarter built around something you\'re good at.',
-    'Plan a Good Neighbor Day or block party with neighbors leading the planning.',
+    'Plan a Good Neighbor Day or street party with neighbors leading the planning.',
     'Take a free CPR, first-aid or overdose-response class in your city this year.',
     'Write a letter to the leader who will come after you. What do you want them to know?',
     'Join or start a monthly gathering of urban ministry leaders in your city.',
