@@ -2,7 +2,7 @@
 // The parts are cut from the Microsoft Rocketbox library (MIT license). Hair and beards are grown here, strand by strand.
 import * as THREE from 'three';
 import { lane, meet } from './lane.js';
-import { getJSON, inflate, texture, wearRig } from './avatars.js';
+import { small, getJSON, inflate, texture, wearRig } from './avatars.js';
 import { cutTop, cutBot, cutShoe, under } from './fit.js';
 import { ART, ARTS, INK, INKAT, NECK, prints, tattoos } from './art.js';
 
@@ -64,7 +64,7 @@ async function unpack(j, k0) {
   const buf = await inflate(j.geo), n = j.n; let o = 0; const take = (T, c) => { const a = new T(buf, o, c); o += c * T.BYTES_PER_ELEMENT; return a; };
   const qp = take(Uint16Array, n * 3), qu = take(Uint16Array, n * 2), idx = take(Uint16Array, j.i), qn = take(Int8Array, n * 3), si = take(Uint8Array, n * 4), sw = take(Uint8Array, n * 4), P = new Float32Array(n * 3), U = new Float32Array(n * 2);
   for (let i = 0; i < P.length; i++) { const a = i % 3; P[i] = j.mn[a] + qp[i] / 65535 * (j.mx[a] - j.mn[a]); } for (let i = 0; i < U.length; i++) { const a = i % 2, v = j.um[a] + qu[i] / 65535 * (j.ux[a] - j.um[a]); U[i] = a ? 1 - v : v; }
-  const T = {}; await Promise.all(Object.keys(j.tex).map(async k => { T[k] = await texture(j.tex[k], !/N$/.test(k), 0); T[k].anisotropy = 8; })); const mask = T.body ? maskOf(T.body.image) : null; return { mask, n, P, U, idx, N: qn, si, sw, T, parts: j.parts, sk: k0.endsWith('t_denim') ? [.5, .235, .155] : j.sk, skn: j.skn, ml: j.ml || .3, eye: j.eye, hl: j.hl || .02, ol: j.ol || .05, hs: j.hs || 0 };
+  const T = {}; await Promise.all(Object.keys(j.tex).map(async k => { T[k] = await texture(j.tex[k], !/N$/.test(k), 0, small && /N$/.test(k) ? 512 : 0); T[k].anisotropy = small ? 4 : 8; })); const mask = T.body ? maskOf(T.body.image) : null; return { mask, n, P, U, idx, N: qn, si, sw, T, parts: j.parts, sk: k0.endsWith('t_denim') ? [.5, .235, .155] : j.sk, skn: j.skn, ml: j.ml || .3, eye: j.eye, hl: j.hl || .02, ol: j.ol || .05, hs: j.hs || 0 };
 }
 const piece = k => (store[k] ||= getJSON(k).then(j => unpack(j, k)).catch(e => { delete store[k]; throw e; })).then(q => { q.at = ++tick; return q; });
 export const loadLook = L => Promise.all([rigs[L.f] ||= getJSON('p/rig_' + (L.f ? 'f' : 'm')), ...slotsOf(L).map(s => piece(nameOf(L, s)))]);
@@ -243,7 +243,7 @@ function paintLook(m, L) {
   const ct = L.topc || CLOTHS[L.tfab][2] || '#8b8f94', ci = L.inc || '#efede6', cb = L.botc || CLOTHS[L.bfab][2] || '#33435c'; for (const [u, c] of [[t, ct], [n, ci], [b, cb]]) u?.uArtC.value.set(L.artc || (lum(c) > .28 ? '#151514' : '#f2f0ea')); t.uTwo.value.set(lum(ct) > .3 ? '#1c1d20' : '#f1ede2'); for (const x of m.hmats) x.userData.u.uHair.value.set(L.hairc); m.wrap?.paint(L.hatc || '#24262b');
 }
 export async function buildLook(L0) {
-  const L = wholeLook({ ...L0 }), files = filesOf(L); wear1(files, 1); let got; try { got = await loadLook(L); await lane(); } catch (e) { wear1(files, -1); throw e; }
+  const L = wholeLook({ ...L0 }), files = filesOf(L); wear1(files, 1); let got; try { got = await loadLook(L); await lane(!L0.lite); } catch (e) { wear1(files, -1); throw e; }
   const [rig, ...Q] = got, E = SPACE[L.f][0], D = L.face, g = new THREE.BufferGeometry(), mats = [], hmats = [], slot = [], I = [], HI = [], Z = [], hem = [0, 0, 1, .95]; let o = 0, hg = null, headP = null;
   const puff = L.top === 'puffer' || L.top === 'pvest', shape = (p, N, si, sw) => { shapeBody(p, N, si, sw, D, E); if (D.neck) for (let i = 0; i < p.length; i += 3) { const k = .1 * D.neck * sm(E - .2, E - .15, p[i + 1]) * sm(.14, .09, Math.abs(p[i])); p[i] *= 1 + k; p[i + 2] += (p[i + 2] + .015) * k; } };
   fem = L.f; const q0 = Q[0]; { const p = Float32Array.from(q0.P), n = q0.n; into(p, L.f); if (L.hair !== 'own') press(p, 0, rig.skull); const raw = p.slice(); shapeHead(p, 0, D, L.f); headP = p.slice(); outof(p, L.f); const e = new Float32Array(n), fx = new Float32Array(n * 2); for (let i = 0; i < n; i++) { if (q0.si[i * 4] >= 50) e[i] = 1; fx[i * 2 + 1] = 1; } Z.push({ n, P: p, raw, N: Float32Array.from(q0.N, v => v / 127), U: q0.U, si: q0.si, sw: q0.sw, lim: new Float32Array(n * 4), e, fx }); for (const [k, st, c] of q0.parts) { const A = k === 'hair' ? HI : I; if (k !== 'hair') { g.addGroup(I.length, c, mats.length); slot.push(mats.length); mats.push(skinMat(q0, L, k)); q0.headEnd = c; } for (let i = st; i < st + c; i++) A.push(q0.idx[i]); } o = n; }
@@ -260,7 +260,7 @@ export async function buildLook(L0) {
   const at = (k, a, s, nz) => g.setAttribute(k, new THREE.BufferAttribute(a, s, nz)); at('position', P, 3); at('rawP', raw, 3); at('uv', U, 2); at('skinIndex', SI, 4); at('skinWeight', SW, 4, true); at('eyeF', eyeF, 1); at('lim', LM, 4); at('fx', FX, 2); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(N4, 4), 3, 0, true)); g.setIndex(I);
   const EY = SPACE[L.f][0]; if (HI.length && L.hair === 'own') { hg = new THREE.BufferGeometry(); for (const k in g.attributes) if (!['rawP', 'eyeF', 'lim', 'fx'].includes(k)) hg.setAttribute(k, g.attributes[k]); hg.setIndex(HI); hg.addGroup(0, HI.length, 0); hmats.push(cardMat(q0, L)); { const c = [0, EY, SPACE[L.f][1] + .01]; for (const v of new Set(HI)) { const x = P[v * 3] - c[0], y = P[v * 3 + 1] - c[1], z = P[v * 3 + 2] - c[2], k = 127 / (Math.hypot(x, y, z) || 1); N4[v * 4] = x * k; N4[v * 4 + 1] = y * k; N4[v * 4 + 2] = z * k; } } }
   const m = wearRig({ g, mats, hg, hmats, top: L.f ? 1.74 : 1.81 }, rig.rest); m.eyeY = EY; m.slot = slot; const Nf = new Float32Array(q0.n * 3); for (let i = 0; i < q0.n * 3; i++) Nf[i] = q0.N[i] / 127; q0.eye = 0; fem = L.f; const mesh = { P: headP, idx: q0.idx, Nf, eyeF }; m.grown = growHair(q0, mesh, L); const bd = growBeard(q0, mesh, L); if (bd && L.hat !== 'mask') m.grown.add(bd); m.wrap = wrapHead(q0, mesh, L); if (m.wrap) m.grown.add(m.wrap); { const [e, z, k] = SPACE[L.f]; m.grown.scale.setScalar(1 / k); m.grown.position.set(0, e, z); } m.look = L; m.hem = hem; m.files = new Set(files); tidyUp(m.files); m.key = keyOf(L);
-  await meet(() => { if (m.gone) return null; const G = new THREE.Group(); G.add(new THREE.SkinnedMesh(m.g, m.mats)); if (m.hg) G.add(new THREE.SkinnedMesh(m.hg, m.hmats)); const up = m.grown?.parent; if (m.grown) { G.add(m.grown); G.userData.done = () => m.grown.removeFromParent(); } return G; }); return m;
+  await meet(() => { if (m.gone) return null; const G = new THREE.Group(); G.add(new THREE.SkinnedMesh(m.g, m.mats)); if (m.hg) G.add(new THREE.SkinnedMesh(m.hg, m.hmats)); const up = m.grown?.parent; if (m.grown) { G.add(m.grown); G.userData.done = () => m.grown.removeFromParent(); } return G; }, !L0.lite); return m;
 }
 /* when only colors change there is nothing to rebuild */
 export const keyOf = L => JSON.stringify([L.f, L.head, L.top, L.bot, L.sho, L.tfit, L.tcrop, L.topen, L.bfit, L.pock, L.low, WRAP[L.hat] ? L.hat : UNDER.has(L.hat) ? 'hat' : 0, L.hair, L.beard, L.face, L.hair !== 'own' || L.beard !== 'none' ? L.hairc : 0]);

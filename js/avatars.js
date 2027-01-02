@@ -36,8 +36,8 @@ const have = n => !!ready[n] || /^clips_/.test(n) && !!CLIPS[+(n === 'clips_f')]
 export async function sweep() { const box = await bin(); if (!box) return; try { const keep = new Set(Object.values(ASSETS.files)); for (const r of await box.keys()) if (!keep.has(r.url)) await box.delete(r); } catch { } }
 const bytes = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 export const inflate = async s => new Response(new Blob([bytes(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
-export async function texture(s, srgb, max) {
-  const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; if (max) o.resizeWidth = o.resizeHeight = max; const img = await createImageBitmap(new Blob([bytes(s)], { type: 'image/webp' }), o);
+export async function texture(s, srgb, max, cap) {
+  const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; if (max) o.resizeWidth = o.resizeHeight = max; let img = await createImageBitmap(new Blob([bytes(s)], { type: 'image/webp' }), o); if (cap && img.width > cap) { const q = await createImageBitmap(img, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: cap, resizeHeight: Math.round(img.height * cap / img.width) }); img.close(); img = q; } /* phones have less room */
   const t = new THREE.Texture(img); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 
@@ -72,7 +72,7 @@ function material(kind, T) {
     m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float sk = smoothstep(.02,.16, diffuseColor.r - diffuseColor.b) * ${kind === 'head' ? '1.' : '.5'}; float rim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.); outgoingLight += diffuseColor.rgb * vec3(1., .45, .3) * rim * sk * .35; }\n#include <opaque_fragment>`); }; }
   return m;
 }
-const small = matchMedia('(pointer:coarse)').matches, KEEP = small ? 20 : 44; let clock = 0;
+export const small = matchMedia('(pointer:coarse)').matches, KEEP = small ? 20 : 44; let clock = 0;
 export function loadAvatar(n) { return store[n] ||= getJSON(n).then(async j => { await lane(); const m = await build(j); await meet(() => { const G = new THREE.Group(); G.add(new THREE.SkinnedMesh(m.g, m.mats)); if (m.hg) G.add(new THREE.SkinnedMesh(m.hg, m.hmats)); return G; }); return m; }).then(m => { m.use = 0; m.at = ++clock; ready[n] = m; delete failed[n]; trim(); return m; }).catch(e => { miss(n); delete store[n]; console.warn('person', n, e.message); return null; }); }
 const miss = n => { failed[n] = 1; setTimeout(() => delete failed[n], 20000); }; // draw a stand-in for now, and try again later
 // Only so many people stay in memory. Someone not on screen for the longest time goes first; they come back from the browser cache.
