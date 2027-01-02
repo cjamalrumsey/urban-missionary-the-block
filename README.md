@@ -5,7 +5,7 @@ An Urban Missionary Immersive Simulation Game. Powered by Urban Missionary Unive
 A 3D life-simulation game about being an urban missionary. It runs in a web browser on a computer or phone. It needs the internet, because the 3D engine and fonts load from the web.
 
 ## Play it
-https://umugame.carljamal.com
+https://game.urbanmissionaryuniversity.com
 
 ## Controls
 - The card at the top left is your next step. The yellow arrow points to it when it is off screen. The round map shows the streets, and the ring around it is your eight needs.
