@@ -16,7 +16,7 @@ https://game.urbanmissionaryuniversity.com
 - Space pauses, M opens the map, P takes a picture, Esc opens Settings.
 
 ## What's in it
-- Character creator: 24 faces with 9 face sliders, any skin color, 18 hairstyles, beards, height, weight, muscle, voice, 30 tops, 19 bottoms, 14 shoes in any color, prints, hats, glasses, chains and bags. The person always has at least an undershirt on. The closet at home changes any of it later.
+- Character creator: 24 faces with 9 sliders, any skin color, 18 hairstyles, beards, tattoos (arms, hands, neck), 47 tops, 31 bottoms and 18 shoes. Clothes change fit (as made to oversize or stacked), length, fabric (denim, acid wash, camo, plaid, leather, nylon, mesh and more), color, pockets, waist and belt, with original UMU artwork on the chest, back and legs. Hats, head wraps, chains, earrings, watches, bags, ready-made outfits and saved outfits. They always have an undershirt on while you shape the body.
 - Your ride: drive the neighborhood, or give a neighbor a lift. It always stops for people.
 - A short tour of the screen for new players. Play it again from Settings, How to play.
 - 29 short story scenes after chapters, checkpoints and friendships. Watch them again from My life.
@@ -37,7 +37,7 @@ Then open http://localhost:8140
 - js/scenes.js: the story scenes. Each one is a list of who stands where and what they say
 - js/tour.js: the words of the walk-through
 - js/rewards.js: levels, badges and hidden lights
-- js/wear.js: hats, glasses, chains, bags and prints
+- js/wear.js: hats, glasses, jewelry and bags; js/fit.js: how clothes fit and fold; js/art.js: the prints and tattoos, all drawn for this game; js/cast.js: what the neighbors wear
 - js/body.js and js/maker.js: faces, hair, clothes, and the creator's pages
 - js/city.js: street details, signs, billboards, wall paint, birds
 - js/film.js: the finish on the picture (shade, glow, color)

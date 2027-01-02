@@ -2,7 +2,7 @@
 import { S, shelf } from './state.js';
 import { TRAITS, LINKS } from './data.js';
 import { WEAR, GEARC, VOICE, opened, tidy, dress } from './wear.js';
-import { FACES, TOPS, BOTS, KICKS, HAIR, KEEPS, BEARD, SKIN, HAIRC, EYEC, DIALS, SHAPE, TFIT, BFIT, POCK, CLOTHS, CANOPEN, SHORT, ART, INK, INKAT, NECK, offRack } from './body.js';
+import { FACES, TOPS, BOTS, KICKS, HAIR, KEEPS, NOBALD, BEARD, SKIN, HAIRC, EYEC, DIALS, SHAPE, TFIT, BFIT, POCK, CLOTHS, CANOPEN, SHORT, ART, INK, INKAT, NECK, offRack } from './body.js';
 import { G } from './game.js';
 import { ui, faces } from './ui.js';
 import { icon } from './icons.js';
@@ -48,7 +48,7 @@ const WEARS = {
 const inkPage = L => `${list('ink', 'Tattoos', INK, L.ink)}${L.ink === 'none' ? '' : list('inkat', 'Where', INKAT, L.inkat) + seg('hand', 'Hands', ['Clean', 'Tattooed'], L.hand)}${list('nink', 'Neck tattoo', NECK, L.nink)}`;
 const PAGE = {
   face: L => `${tiles(L, 'head', Object.fromEntries(FACES[L.f].map((k, i) => [k, 'Face ' + (i + 1)])), 'Face', 2)}${swatch('skin', 'Skin', SKIN, L.skin)}${swatch('eyec', 'Eye color', EYEC, L.eyec)}<div class="fl">Shape it<div class="dls">${Object.entries(DIALS).map(([k, n]) => dial(L, k, n)).join('')}</div><button class="quiet" data-even="face">Even it out</button></div>`,
-  hair: L => `${KEEPS[L.f].has(L.head) ? '<p class="sub">This face keeps its own long hair, in any color. Pick another face for more styles.</p>' : tiles(L, 'hair', HAIR, 'Hair', 1)}${swatch('hairc', 'Hair color', HAIRC, L.hairc)}${L.f ? '' : tiles(L, 'beard', BEARD, 'Beard', 1)}`,
+  hair: L => `${KEEPS[L.f].has(L.head) ? '<p class="sub">This face keeps its own long hair, in any color. Pick another face for more styles.</p>' : tiles(L, 'hair', NOBALD[L.f].has(L.head) ? Object.fromEntries(Object.entries(HAIR).filter(q => q[0] !== 'bald')) : HAIR, 'Hair', 1)}${swatch('hairc', 'Hair color', HAIRC, L.hairc)}${L.f ? '' : tiles(L, 'beard', BEARD, 'Beard', 1)}`,
   wear: L => `<div class="seg sub">${[['sets', 'Outfits'], ['top', 'Top'], ['bot', 'Bottoms'], ['sho', 'Shoes']].map(([k, n]) => `<button data-sub="${k}" class="${sub === k ? 'on' : ''}">${n}</button>`).join('')}</div>${WEARS[sub](L)}`,
   gear: L => chips('hat', L) + (L.hat !== 'none' && L.hat !== 'hard' ? swatch('hatc', 'Hat color', GEARC, L.hatc) : '') + chips('eyes', L) + chips('neck', L) + chips('ear', L) + chips('wrist', L) + chips('bag', L) + (L.bag !== 'none' ? swatch('bagc', 'Bag color', GEARC, L.bagc) : '')
 };
