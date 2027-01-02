@@ -1,4 +1,6 @@
 // People in motion: walking, sitting, following a day plan, and doing things with their hands.
+import { lookOf } from './cast.js';
+import { dress } from './wear.js';
 import * as THREE from 'three';
 import { makePerson, animate } from './people.js';
 import { headOf } from './avatars.js';
@@ -57,7 +59,7 @@ const DO = {
 
 /* ---------- one person ---------- */
 export class Actor {
-  constructor(id, look, o = {}) { this.id = id; this.c = CAST[id] || o; this.p = makePerson(look.look ? look : { av: look.av, female: !!look.female, h: look.h }); this.root = this.p.root; this.root.name = id; this.p.owner = this; this.ry = 0; this.path = null; this.act = null; this.seat = 0; this.hidden = false; this.kid = look.kid; this.v = look.kid ? 1.7 : 1.45 + (id.length % 3) * .08; this.lie = 0; scene.add(this.root); actors[id] = this; }
+  constructor(id, look, o = {}) { this.id = id; this.c = CAST[id] || o; const own = look.look ? null : lookOf(id); this.p = makePerson(look.look ? look : own ? { look: own, h: look.h || (own.f ? 1.68 : 1.79), female: !!own.f } : { av: look.av, female: !!look.female, h: look.h }); if (own) this.p.onready = () => dress(this.p, own); this.root = this.p.root; this.root.name = id; this.p.owner = this; this.ry = 0; this.path = null; this.act = null; this.seat = 0; this.hidden = false; this.kid = look.kid; this.v = look.kid ? 1.7 : 1.45 + (id.length % 3) * .08; this.lie = 0; scene.add(this.root); actors[id] = this; }
   get x() { return this.root.position.x; } get z() { return this.root.position.z; }
   place(x, z, ry = this.ry) { this.path = null; this.root.position.set(x, groundY(x, z), z); this.ry = ry; this.root.rotation.y = ry; this.seat = 0; }
   stand() { if (this.seat || this.lie) { const f = nearFree(this.x, this.z), st = this.seat && !this.path; if (st) for (const q of [0, 1.57, -1.57, 3.14]) { const x = this.x + Math.sin(this.ry + q) * .62, z = this.z + Math.cos(this.ry + q) * .62; if (walkable(x, z)) { this.path = [[x, z]]; this.pi = 0; break; } } this.seat = 0; this.lie = 0; if (f) this.root.position.y = groundY(this.x, this.z); } this.p.pose = 'stand'; this.act = null; hold(this.p); this.p.at = null; }

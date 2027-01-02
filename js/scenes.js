@@ -8,6 +8,7 @@ import { CAST } from './data.js';
 import { PROJ } from './story.js';
 import { groundY, blds } from './town.js';
 import { headOf, loadAvatar } from './avatars.js';
+import { LOOKS } from './cast.js';
 import { clearThoughts } from './moods.js';
 import { hushAll } from './chatter.js';
 import { sound } from './audio.js';
@@ -81,7 +82,7 @@ export function stepScenes(dt, idle, ctl) {
 }
 const $ = q => document.querySelector(q);
 function begin(q, ctl) {
-  const D = SCENES[q.k], box = $('#scene'); cur = { ...q, D, i: -1, back: [], ctl, t: 0, zoom: 1 }; G.talking = 'scene'; hushAll(); clearThoughts(); ctl.start(); document.body.classList.add('scene'); for (const id in D.who) if (id !== 'me') { ctl.face(id); if (CAST[id]) loadAvatar(CAST[id].av); }
+  const D = SCENES[q.k], box = $('#scene'); cur = { ...q, D, i: -1, back: [], ctl, t: 0, zoom: 1 }; G.talking = 'scene'; hushAll(); clearThoughts(); ctl.start(); document.body.classList.add('scene'); for (const id in D.who) if (id !== 'me') { ctl.face(id); if (CAST[id] && !LOOKS[id]) loadAvatar(CAST[id].av); }
   G.ui.fade(() => { const c = cur; if (!c) return; for (const id in D.who) { let a = id === 'me' ? G.player : actors[id]; if (!a) { a = new Actor(id, CAST[id]); a.guest = 1; } const r = a.root; c.back.push([a, { x: r.position.x, y: r.position.y, z: r.position.z, ry: a.ry, hidden: a.hidden, busy: a.busy, act: a.act, seat: a.seat, lie: a.lie, spot: a.spot, team: a.team, wait: a.wait, pose: a.p.pose }]); a.lie = 0; a.seat = 0; a.stand(); a.path = null; a.then = null; a.tx = undefined; a.push = 0; a.hidden = false; a.busy = true; a.team = false; const [x, z] = D.who[id]; a.place(x, z, 0); }
     const ids = Object.keys(D.who); for (const id of ids) { const a = who(id), L = ids.filter(o => o !== id).map(who); if (!L.length) { a.ry = a.root.rotation.y = D.face || 0; continue; } const m = L.reduce((s, o) => [s[0] + o.x / L.length, s[1] + o.z / L.length], [0, 0]); a.ry = a.root.rotation.y = Math.atan2(m[0] - a.x, m[1] - a.z); }
     /* anyone else standing in the shot steps out of it */ c.out = Object.values(actors).filter(a => a !== G.player && !a.hidden && !D.who[a.id] && ids.some(id => Math.hypot(who(id).x - a.x, who(id).z - a.z) < 6)); for (const a of c.out) a.hidden = true;

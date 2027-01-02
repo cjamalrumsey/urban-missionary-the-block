@@ -220,3 +220,6 @@ body:has(.shotbox) #photo{visibility:hidden}@media(max-height:480px) and (min-wi
 @media(max-width:600px){#maker{width:100%}.th{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78px;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}.mt6 button{min-height:48px}.mt6 .ic{width:18px;height:18px}.closet .rk{max-height:34vh}}
 
 body:has(.closet) :is(#hud,#run,#act,#stick){opacity:0!important;pointer-events:none!important}@media(min-width:601px) and (min-height:481px){#talk{bottom:calc(5.5vh + 14px);max-height:60%;z-index:1}}
+
+/* creator: sub pages, outfits, paired choices */
+.seg.sub{position:sticky;top:-3px;z-index:2;background:#121213;padding:3px;border-radius:12px;box-shadow:0 8px 14px -6px #000}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.es.sets button{padding:0 15px}.es.sets .x{margin-left:-6px;padding:0;min-width:44px;justify-content:center;color:var(--mute)}.es .add{box-shadow:inset 0 0 0 2px var(--y);color:var(--y);background:none}.seg button{min-width:0}
