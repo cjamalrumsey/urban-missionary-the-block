@@ -8,14 +8,16 @@ A 3D life-simulation game about being an urban missionary. It runs in a web brow
 https://umugame.carljamal.com
 
 ## Controls
-- The yellow card is your next step. The yellow arrow points to it when it is off screen. Tap a low need to take care of it.
-- Phone or tablet: drag the thumb stick to walk, tap the button that pops up to talk or use something, drag the screen to look around, pinch to zoom.
-- Computer: W A S D or arrow keys to walk, Enter for the pop-up button, Q and E to turn, or click where you want to go. U turns sound on and off.
+- The card at the top left is your next step. The yellow arrow points to it when it is off screen. The round map shows the streets, and the ring around it is your eight needs.
+- The phone (bottom right) holds every menu and the time controls.
+- Phone or tablet: drag the thumb stick to walk, tap Run to go faster, tap the button that pops up to talk or use something, drag the screen to look around, pinch to zoom.
+- Computer: W A S D or arrow keys to walk, Shift to run, drag to look around, scroll to zoom out, Enter for the pop-up button, Tab for the phone, or click where you want to go. U turns sound on and off.
 
 - Space pauses, M opens the map, P takes a picture, Esc opens Settings.
 
 ## What's in it
-- Character creator: 12 people, height, build, voice, shirt, pants, shoes, prints, hats, glasses, chains and bags. Some gear opens as you play.
+- Character creator: 24 faces with 9 face sliders, any skin color, 18 hairstyles, beards, height, weight, muscle, voice, 30 tops, 19 bottoms, 14 shoes in any color, prints, hats, glasses, chains and bags. The person always has at least an undershirt on. The closet at home changes any of it later.
+- Your ride: drive the neighborhood, or give a neighbor a lift. It always stops for people.
 - A short tour of the screen for new players. Play it again from Settings, How to play.
 - 29 short story scenes after chapters, checkpoints and friendships. Watch them again from My life.
 - Levels, 31 badges, 20 hidden lights, a shooting game at the hoop and a beat game at The Booth, and photo mode.
@@ -35,7 +37,11 @@ Then open http://localhost:8140
 - js/scenes.js: the story scenes. Each one is a list of who stands where and what they say
 - js/tour.js: the words of the walk-through
 - js/rewards.js: levels, badges and hidden lights
-- js/wear.js: clothes and gear
+- js/wear.js: hats, glasses, chains, bags and prints
+- js/body.js and js/maker.js: faces, hair, clothes, and the creator's pages
+- js/city.js: street details, signs, billboards, wall paint, birds
+- js/film.js: the finish on the picture (shade, glow, color)
+- js/hud.js: the round map. js/ride.js: the car
 - js/audio.js: the radio stations, voices and sound effects
 - js/moves.js: the Take It Outside missions
 - js/data.js: neighbors, traits, items and links
