@@ -1,6 +1,7 @@
 // Realistic people. Models and motion are converted from the Microsoft Rocketbox library (MIT license).
 // Each person is one JSON file: compressed geometry, a rest pose and WebP textures. Files load on demand and are kept in the browser cache.
 import * as THREE from 'three';
+import { lane, meet } from './lane.js';
 import { ASSETS } from './assets.js';
 
 const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -72,7 +73,7 @@ function material(kind, T) {
   return m;
 }
 const small = matchMedia('(pointer:coarse)').matches, KEEP = small ? 20 : 44; let clock = 0;
-export function loadAvatar(n) { return store[n] ||= getJSON(n).then(build).then(m => { m.use = 0; m.at = ++clock; ready[n] = m; delete failed[n]; trim(); return m; }).catch(e => { miss(n); delete store[n]; console.warn('person', n, e.message); return null; }); }
+export function loadAvatar(n) { return store[n] ||= getJSON(n).then(async j => { await lane(); const m = await build(j); await meet(() => { const G = new THREE.Group(); G.add(new THREE.SkinnedMesh(m.g, m.mats)); if (m.hg) G.add(new THREE.SkinnedMesh(m.hg, m.hmats)); return G; }); return m; }).then(m => { m.use = 0; m.at = ++clock; ready[n] = m; delete failed[n]; trim(); return m; }).catch(e => { miss(n); delete store[n]; console.warn('person', n, e.message); return null; }); }
 const miss = n => { failed[n] = 1; setTimeout(() => delete failed[n], 20000); }; // draw a stand-in for now, and try again later
 // Only so many people stay in memory. Someone not on screen for the longest time goes first; they come back from the browser cache.
 function trim() { const L = Object.keys(ready); if (L.length <= KEEP) return; const n = L.filter(k => !ready[k].use && clock - ready[k].at > 1).sort((a, b) => ready[a].at - ready[b].at)[0]; if (!n) return; const m = ready[n]; m.g.dispose(); m.hg?.dispose(); for (const x of [...m.mats, ...m.hmats]) { for (const k of ['map', 'normalMap', 'alphaMap']) if (x[k]) { x[k].dispose(); x[k].image?.close?.(); } x.dispose(); } delete ready[n]; delete store[n]; }

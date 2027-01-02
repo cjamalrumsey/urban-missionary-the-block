@@ -164,7 +164,7 @@ export function makeBus() {
 
 /* ---------- sky and light ---------- */
 let RR = null, PM = null; export const setRenderer = r => { RR = r; };
-function envFrom(scene) { PM ||= new THREE.PMREMGenerator(RR); return PM.fromScene(scene, .015, .1, 500); }
+function envFrom(scene) { PM ||= new THREE.PMREMGenerator(RR); return PM.fromScene(scene, .015, .1, 500, { size: matchMedia('(pointer:coarse)').matches ? 128 : 256 }); }
 const KEYS = [ // hour, sky top, sky low, sun color, sun, ambient, night amount
   [0, '#0a1226', '#252e47', '#8fa8e0', .55, .62, 1], [5, '#1c2c56', '#6a5a7c', '#8fa8e0', .5, .62, 1], [6.5, '#5b86b8', '#f3c39c', '#ffbe8a', 2.2, .7, .35], [8, '#3b86cf', '#e6e0d2', '#ffe3bc', 4.3, .82, 0], [12, '#2a78cf', '#bfdcee', '#fff1d8', 5.2, .92, 0], [16, '#3581cf', '#e0dccf', '#ffe2b6', 4.9, .85, 0], [18, '#4d76b4', '#f2b787', '#ffc08c', 3.7, .8, .22], [19.3, '#2b3a6c', '#b87a86', '#d99a98', 1, .62, .8], [20.5, '#121a35', '#403f5c', '#8fa8e0', .55, .62, 1], [24, '#0a1226', '#252e47', '#8fa8e0', .55, .62, 1]];
 const A = new THREE.Color(), Bc = new THREE.Color();
@@ -192,7 +192,7 @@ vec2 q=floor(v.xz/(v.y+.25)*90.);c+=step(.9965,h(q))*smoothstep(.55,1.,night)*(1
     if (w) { A.set(night > .5 ? '#2a3348' : '#9aa7ad'); U.top.value.lerp(A, .75); U.low.value.lerp(A, .7); }
     const d = Math.max(0, Math.min(1, (h - 5.8) / 13.4)), ang = d * Math.PI, isN = night > .75; const v = U.sun.value; if (isN) v.set(.45, .75, .35); else v.set(Math.cos(ang) * .9, Math.sin(ang) * .82 + .14, .5); v.normalize();
     this.sun.color.copy(U.sunC.value); this.sun.intensity = lerp(a[4], b[4], k) * (w ? .3 : .92); this.hemi.intensity = lerp(a[5], b[5], k) * lerp(1.15, 2.7, night); glow.t.value = t;
-    if (RR && (Math.abs(h - this.eh) > .4 || this.ew !== w)) { this.eh = h; this.ew = w; this.eg.material.color.copy(U.low.value).multiplyScalar(.36).lerp(A.set('#5d6644'), .35).multiplyScalar(1 - night * .72); const old = this.env; this.env = envFrom(this.es); this.scene.environment = this.env.texture; old?.dispose(); } this.scene.environmentIntensity = lerp(1.45, 4, night); this.hemi.color.copy(U.top.value).lerp(A.set('#ffffff'), .55); this.hemi.groundColor.copy(U.low.value).multiplyScalar(.55);
+    if (RR && (Math.abs(h - this.eh) > .7 || this.ew !== w)) { this.eh = h; this.ew = w; this.eg.material.color.copy(U.low.value).multiplyScalar(.36).lerp(A.set('#5d6644'), .35).multiplyScalar(1 - night * .72); const old = this.env; this.env = envFrom(this.es); this.scene.environment = this.env.texture; old?.dispose(); } this.scene.environmentIntensity = lerp(1.45, 4, night); this.hemi.color.copy(U.top.value).lerp(A.set('#ffffff'), .55); this.hemi.groundColor.copy(U.low.value).multiplyScalar(.55);
     this.sun.position.copy(focus).addScaledVector(v, 90); this.sun.target.position.copy(focus); this.dome.position.set(focus.x, 0, focus.z); this.scene.fog.color.copy(U.low.value); this.scene.fog.near = w ? 60 : 130; this.scene.fog.far = w ? 260 : 620;
     if (glow.win) glow.win.emissiveIntensity = night * 1.1 + (w ? .3 : 0); if (glow.lamp) glow.lamp.emissiveIntensity = night * 2.4; for (const m of glow.fac || []) m.emissiveIntensity = night * 1.15; this.night = night; if (glow.pool) glow.pool.opacity = night * .5;
     this.rain.visible = !!w && !this.dry; if (w && !this.dry) { this.rain.position.set(focus.x, 0, focus.z); const P = this.rain.geometry.attributes.position, r = P.array; for (let j = 0; j < r.length; j += 6) { let y = r[j + 1] - dt * 15; if (y < 0) y += 12; r[j + 1] = y; r[j + 4] = y - .42; } P.needsUpdate = true; }
